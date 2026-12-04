@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#292524"/>
+  <rect x="140" y="95" width="920" height="710" rx="34" fill="#1c1917" stroke="#57534e" stroke-width="6"/>
+  <!-- Turbina de consola tapada -->
+  <circle cx="430" cy="370" r="175" fill="#292524" stroke="#78716c" stroke-width="10"/>
+  <circle cx="430" cy="370" r="140" fill="#a8a29e" opacity="0.6"/>
+  <circle cx="430" cy="370" r="46" fill="#44403c"/>
+  <!-- Disipador obstruido -->
+  <rect x="680" y="195" width="300" height="350" rx="16" fill="#44403c" stroke="#78716c" stroke-width="4"/>
+  <g fill="#a8a29e" opacity="0.75">
+    <rect x="705" y="225" width="250" height="24" rx="6"/>
+    <rect x="705" y="275" width="250" height="24" rx="6"/>
+    <rect x="705" y="325" width="250" height="24" rx="6"/>
+    <rect x="705" y="375" width="250" height="24" rx="6"/>
+    <rect x="705" y="425" width="250" height="24" rx="6"/>
+    <rect x="705" y="475" width="250" height="24" rx="6"/>
+  </g>
+  <rect x="200" y="610" width="800" height="130" rx="14" fill="#292524" stroke="#57534e" stroke-width="4"/>
+  <text x="600" y="688" text-anchor="middle" fill="#d6d3d1" font-family="system-ui, sans-serif" font-size="30" font-weight="600">Consola con ruido excesivo · Apagado por temperatura</text>
+</svg>

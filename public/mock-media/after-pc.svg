@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#f8fafc"/>
+  <rect x="110" y="70" width="980" height="760" rx="22" fill="#0f172a" stroke="#1d4ed8" stroke-width="6"/>
+  <!-- Gabinete limpio y ordenado -->
+  <rect x="160" y="120" width="600" height="440" rx="12" fill="#1e293b" stroke="#334155" stroke-width="4"/>
+  <!-- Cooler CPU limpio -->
+  <circle cx="430" cy="290" r="95" fill="#0f172a" stroke="#38bdf8" stroke-width="6"/>
+  <circle cx="430" cy="290" r="34" fill="#1d4ed8"/>
+  <!-- GPU alineada -->
+  <rect x="200" y="420" width="510" height="95" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+  <!-- Ventiladores frontales ordenados -->
+  <circle cx="910" cy="230" r="68" fill="#0f172a" stroke="#10b981" stroke-width="5"/>
+  <circle cx="910" cy="400" r="68" fill="#0f172a" stroke="#10b981" stroke-width="5"/>
+  <!-- Cable management limpio -->
+  <path d="M760 220 L805 220 L805 640" stroke="#38bdf8" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <path d="M710 470 L785 470 L785 640" stroke="#94a3b8" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <!-- Fuente limpia -->
+  <rect x="160" y="615" width="880" height="165" rx="12" fill="#111827" stroke="#10b981" stroke-width="4"/>
+  <text x="600" y="710" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="30" font-weight="600">Mantención completa · Cableado ordenado · Flujo óptimo</text>
+</svg>

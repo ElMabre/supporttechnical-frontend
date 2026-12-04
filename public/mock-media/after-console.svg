@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#f1f5f9"/>
+  <rect x="140" y="95" width="920" height="710" rx="34" fill="#0f172a" stroke="#1d4ed8" stroke-width="6"/>
+  <!-- Turbina de consola limpia -->
+  <circle cx="430" cy="370" r="175" fill="#1e293b" stroke="#38bdf8" stroke-width="8"/>
+  <g stroke="#cbd5e1" stroke-width="8">
+    <line x1="430" y1="215" x2="430" y2="525"/><line x1="275" y1="370" x2="585" y2="370"/>
+    <line x1="320" y1="260" x2="540" y2="480"/><line x1="540" y1="260" x2="320" y2="480"/>
+  </g>
+  <circle cx="430" cy="370" r="46" fill="#0f172a" stroke="#38bdf8" stroke-width="5"/>
+  <!-- Disipador despejado -->
+  <rect x="680" y="195" width="300" height="350" rx="16" fill="#1e293b" stroke="#10b981" stroke-width="4"/>
+  <g fill="#38bdf8" opacity="0.55">
+    <rect x="705" y="225" width="250" height="16" rx="4"/>
+    <rect x="705" y="275" width="250" height="16" rx="4"/>
+    <rect x="705" y="325" width="250" height="16" rx="4"/>
+    <rect x="705" y="375" width="250" height="16" rx="4"/>
+    <rect x="705" y="425" width="250" height="16" rx="4"/>
+    <rect x="705" y="475" width="250" height="16" rx="4"/>
+  </g>
+  <rect x="200" y="610" width="800" height="130" rx="14" fill="#111827" stroke="#10b981" stroke-width="4"/>
+  <text x="600" y="688" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="30" font-weight="600">Limpieza interna · Metal líquido revisado · Silenciosa</text>
+</svg>
