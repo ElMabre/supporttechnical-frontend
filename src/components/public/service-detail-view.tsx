@@ -9,11 +9,14 @@ import {
   ClockIcon,
   MapPinIcon,
   ShieldCheckIcon,
+  WrenchIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
 import { ClpAmount } from "@/components/shared/clp-amount";
 import { EquipmentCategoryIcon } from "@/components/shared/domain-icons";
+import { EmptyState } from "@/components/shared/empty-state";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
 import type { PublicServiceDto, PublicSiteSettingsDto } from "@/lib/api/types";
@@ -22,9 +25,11 @@ import {
   buildServiceWhatsappMessage,
   buildWhatsappUrl,
 } from "@/lib/formatters/whatsapp";
+import { resolveDetailSyncState } from "@/lib/public/detail-sync";
 
 interface ServiceDetailViewProps {
-  initialService: PublicServiceDto;
+  slug: string;
+  initialService: PublicServiceDto | null;
   initialRelated: PublicServiceDto[];
   initialSettings: PublicSiteSettingsDto;
 }
@@ -37,12 +42,14 @@ const SERVICE_STANDARDS = [
 ] as const;
 
 export function ServiceDetailView({
+  slug,
   initialService,
   initialRelated,
   initialSettings,
 }: ServiceDetailViewProps) {
-  const [service, setService] =
-    React.useState<PublicServiceDto>(initialService);
+  const [syncedService, setSyncedService] =
+    React.useState<PublicServiceDto | null>(initialService);
+  const [hasSynced, setHasSynced] = React.useState(false);
   const [related, setRelated] =
     React.useState<PublicServiceDto[]>(initialRelated);
   const [settings, setSettings] =
@@ -52,17 +59,14 @@ export function ServiceDetailView({
     let active = true;
     const sync = () => {
       void Promise.all([
-        apiClient.public.getServiceBySlug(initialService.slug).catch(() => null),
+        apiClient.public.getServiceBySlug(slug).catch(() => null),
         apiClient.public.getServices(),
         apiClient.public.getSiteSettings(),
       ]).then(([nextService, allServices, nextSettings]) => {
         if (!active) return;
-        if (nextService) setService(nextService);
-        setRelated(
-          allServices
-            .filter((item) => item.slug !== initialService.slug)
-            .slice(0, 3)
-        );
+        setSyncedService(nextService);
+        setHasSynced(true);
+        setRelated(allServices.filter((item) => item.slug !== slug).slice(0, 3));
         setSettings(nextSettings);
       });
     };
@@ -73,7 +77,47 @@ export function ServiceDetailView({
       active = false;
       unsubscribe();
     };
-  }, [initialService.slug]);
+  }, [slug]);
+
+  const resolved = resolveDetailSyncState({
+    initialItem: initialService,
+    syncedItem: syncedService,
+    hasSynced,
+  });
+
+  if (resolved.status === "loading") {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-5 md:px-6 lg:py-14">
+        <Skeleton className="mb-6 h-5 w-56" />
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="mt-4 h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (resolved.status === "not-found") {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-5 md:px-6">
+        <EmptyState
+          icon={<WrenchIcon size={24} aria-hidden="true" />}
+          title="Servicio no disponible"
+          description="Este servicio no existe o fue desactivado temporalmente del catálogo público."
+          action={
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/servicios" />}
+            >
+              <ArrowLeftIcon size={15} aria-hidden="true" />
+              Volver al catálogo de Servicios
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  const service = resolved.item;
 
   const serviceWhatsappUrl = buildWhatsappUrl(
     settings.whatsappNumber,

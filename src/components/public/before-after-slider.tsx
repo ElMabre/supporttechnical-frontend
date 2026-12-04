@@ -4,9 +4,13 @@ import * as React from "react";
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react";
 import {
   BEFORE_AFTER_PRESETS,
-  calculatePointerPercentage,
+  beginDragSession,
+  cancelDragSession,
   clampSliderPosition,
+  endDragSession,
+  moveDragSession,
   resolveSliderKeyboardPosition,
+  type DragSession,
 } from "@/lib/public/before-after";
 import { cn } from "@/lib/utils";
 
@@ -29,20 +33,21 @@ export function BeforeAfterSlider({
   initialPosition = 50,
   className,
 }: BeforeAfterSliderProps) {
-  const [position, setPosition] = React.useState<number>(() =>
-    clampSliderPosition(initialPosition)
-  );
-  const [isDragging, setIsDragging] = React.useState(false);
+  const safeInitial = clampSliderPosition(initialPosition);
+  const [position, setPosition] = React.useState<number>(safeInitial);
 
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const beforeLayerRef = React.useRef<HTMLDivElement | null>(null);
   const dividerRef = React.useRef<HTMLDivElement | null>(null);
   const rangeRef = React.useRef<HTMLInputElement | null>(null);
-  const livePositionRef = React.useRef<number>(
-    clampSliderPosition(initialPosition)
-  );
+  const livePositionRef = React.useRef<number>(safeInitial);
+  const dragSessionRef = React.useRef<DragSession>({
+    active: false,
+    originPosition: safeInitial,
+    currentPosition: safeInitial,
+  });
 
-  // Actualización directa de estilo durante el arrastre para seguimiento 1:1 sin lag.
+  // Actualización directa de estilo durante el arrastre para seguimiento 1:1 sin re-renders.
   const applyVisualPosition = React.useCallback((next: number) => {
     const clamped = clampSliderPosition(next);
     livePositionRef.current = clamped;
@@ -58,6 +63,12 @@ export function BeforeAfterSlider({
     }
   }, []);
 
+  const setDraggingFlag = React.useCallback((active: boolean) => {
+    if (stageRef.current) {
+      stageRef.current.dataset.dragging = active ? "true" : "false";
+    }
+  }, []);
+
   const commitPosition = React.useCallback(
     (next: number) => {
       const clamped = clampSliderPosition(next);
@@ -67,36 +78,68 @@ export function BeforeAfterSlider({
     [applyVisualPosition]
   );
 
-  const updateFromClientX = React.useCallback(
-    (clientX: number) => {
-      const stage = stageRef.current;
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const next = calculatePointerPercentage(clientX, rect.left, rect.width);
-      applyVisualPosition(next);
-    },
-    [applyVisualPosition]
-  );
-
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const rect = stage.getBoundingClientRect();
+    const session = beginDragSession(
+      livePositionRef.current,
+      event.clientX,
+      rect.left,
+      rect.width
+    );
+    dragSessionRef.current = session;
+    setDraggingFlag(true);
     event.currentTarget.setPointerCapture(event.pointerId);
-    setIsDragging(true);
-    updateFromClientX(event.clientX);
+    applyVisualPosition(session.currentPosition);
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    updateFromClientX(event.clientX);
+    if (!dragSessionRef.current.active) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const rect = stage.getBoundingClientRect();
+    const nextSession = moveDragSession(
+      dragSessionRef.current,
+      event.clientX,
+      rect.left,
+      rect.width
+    );
+    dragSessionRef.current = nextSession;
+    applyVisualPosition(nextSession.currentPosition);
   };
 
-  const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragSessionRef.current.active) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    setIsDragging(false);
-    setPosition(livePositionRef.current);
+    const ended = endDragSession(dragSessionRef.current);
+    dragSessionRef.current = {
+      active: false,
+      originPosition: ended.committedPosition,
+      currentPosition: ended.committedPosition,
+    };
+    setDraggingFlag(false);
+    commitPosition(ended.committedPosition);
+  };
+
+  const handlePointerCancel = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragSessionRef.current.active) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const cancelled = cancelDragSession(dragSessionRef.current);
+    dragSessionRef.current = {
+      active: false,
+      originPosition: cancelled.restoredPosition,
+      currentPosition: cancelled.restoredPosition,
+    };
+    setDraggingFlag(false);
+    commitPosition(cancelled.restoredPosition);
   };
 
   const handleRangeKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -123,10 +166,11 @@ export function BeforeAfterSlider({
     <div className={cn("flex flex-col gap-2.5", className)}>
       <div
         ref={stageRef}
+        data-dragging="false"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         className={cn(
           "group relative w-full overflow-hidden rounded-xl border border-border bg-muted select-none touch-pan-y cursor-ew-resize",
           aspectClass
@@ -147,11 +191,7 @@ export function BeforeAfterSlider({
         <div
           ref={beforeLayerRef}
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-          className={cn(
-            "pointer-events-none absolute inset-0",
-            !isDragging &&
-              "transition-[clip-path] duration-200 ease-out motion-reduce:transition-none"
-          )}
+          className="pointer-events-none absolute inset-0 transition-[clip-path] duration-200 ease-out group-data-[dragging=true]:transition-none motion-reduce:transition-none"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -177,11 +217,7 @@ export function BeforeAfterSlider({
           ref={dividerRef}
           style={{ left: `${position}%` }}
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-y-0 z-10 -translate-x-1/2",
-            !isDragging &&
-              "transition-[left] duration-200 ease-out motion-reduce:transition-none"
-          )}
+          className="pointer-events-none absolute inset-y-0 z-10 -translate-x-1/2 transition-[left] duration-200 ease-out group-data-[dragging=true]:transition-none motion-reduce:transition-none"
         >
           <div className="mx-auto h-full w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.35)]" />
           <div className="absolute top-1/2 left-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#0F172A]/90 text-white shadow-[var(--shadow-md)] group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-ring group-has-[:focus-visible]:ring-offset-2">

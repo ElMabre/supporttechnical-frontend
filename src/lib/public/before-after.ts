@@ -3,6 +3,12 @@ export interface BeforeAfterPreset {
   position: number;
 }
 
+export interface DragSession {
+  active: boolean;
+  originPosition: number;
+  currentPosition: number;
+}
+
 export const BEFORE_AFTER_PRESETS: readonly BeforeAfterPreset[] = [
   { label: "Ver Antes", position: 100 },
   { label: "Comparar 50%", position: 50 },
@@ -24,6 +30,53 @@ export function calculatePointerPercentage(
   }
   const raw = ((clientX - rectLeft) / rectWidth) * 100;
   return clampSliderPosition(raw);
+}
+
+export function beginDragSession(
+  originPosition: number,
+  clientX: number,
+  rectLeft: number,
+  rectWidth: number
+): DragSession {
+  const safeOrigin = clampSliderPosition(originPosition);
+  return {
+    active: true,
+    originPosition: safeOrigin,
+    currentPosition: calculatePointerPercentage(clientX, rectLeft, rectWidth),
+  };
+}
+
+export function moveDragSession(
+  session: DragSession,
+  clientX: number,
+  rectLeft: number,
+  rectWidth: number
+): DragSession {
+  if (!session.active) return session;
+  return {
+    ...session,
+    currentPosition: calculatePointerPercentage(clientX, rectLeft, rectWidth),
+  };
+}
+
+export function endDragSession(session: DragSession): {
+  active: false;
+  committedPosition: number;
+} {
+  return {
+    active: false,
+    committedPosition: clampSliderPosition(session.currentPosition),
+  };
+}
+
+export function cancelDragSession(session: DragSession): {
+  active: false;
+  restoredPosition: number;
+} {
+  return {
+    active: false,
+    restoredPosition: clampSliderPosition(session.originPosition),
+  };
 }
 
 export function resolveSliderKeyboardPosition(

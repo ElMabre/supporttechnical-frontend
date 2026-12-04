@@ -10,6 +10,7 @@ import {
   type ReviewRequestFormValues,
 } from "../src/lib/public/review-request.ts";
 import { buildRobotsConfig, buildSitemapEntries } from "../src/lib/public/seo.ts";
+import { resolveDetailSyncState } from "../src/lib/public/detail-sync.ts";
 
 function makeValidForm(
   overrides: Partial<ReviewRequestFormValues> = {}
@@ -140,4 +141,38 @@ test("buildSitemapEntries incluye rutas públicas, servicios activos y solo caso
     ),
     false
   );
+});
+
+test("resolveDetailSyncState limpia estado a not-found al desactivar/despublicar en CMS y recupera slugs creados en mock", () => {
+  const readyFromInitial = resolveDetailSyncState({
+    initialItem: { id: "gal-1" },
+    syncedItem: { id: "gal-1" },
+    hasSynced: true,
+  });
+  assert.equal(readyFromInitial.status, "ready");
+
+  // Si un caso publicado pasa a DRAFT o un servicio se desactiva, debe pasar a not-found
+  const unpublished = resolveDetailSyncState({
+    initialItem: { id: "gal-1" },
+    syncedItem: null,
+    hasSynced: true,
+  });
+  assert.equal(unpublished.status, "not-found");
+  assert.equal(unpublished.item, null);
+
+  // Si el slug se creó en localStorage (no existía en SSR seed), primero está cargando y luego ready
+  const pendingMock = resolveDetailSyncState({
+    initialItem: null,
+    syncedItem: null,
+    hasSynced: false,
+  });
+  assert.equal(pendingMock.status, "loading");
+
+  const resolvedFromLocalStorage = resolveDetailSyncState({
+    initialItem: null,
+    syncedItem: { id: "gal-3" },
+    hasSynced: true,
+  });
+  assert.equal(resolvedFromLocalStorage.status, "ready");
+  assert.deepEqual(resolvedFromLocalStorage.item, { id: "gal-3" });
 });

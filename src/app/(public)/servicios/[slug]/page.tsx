@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ServiceDetailView } from "@/components/public/service-detail-view";
-import { apiClient } from "@/lib/api/client";
+import { API_MODE, apiClient } from "@/lib/api/client";
+import type { PublicServiceDto } from "@/lib/api/types";
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -62,11 +63,13 @@ async function ServiceDetailContent({
 }) {
   const { slug } = await params;
 
-  let service;
+  let service: PublicServiceDto | null = null;
   try {
     service = await apiClient.public.getServiceBySlug(slug);
   } catch {
-    notFound();
+    if (API_MODE === "http") {
+      notFound();
+    }
   }
 
   const [allServices, settings] = await Promise.all([
@@ -75,11 +78,12 @@ async function ServiceDetailContent({
   ]);
 
   const related = allServices
-    .filter((item) => item.slug !== service.slug)
+    .filter((item) => item.slug !== slug)
     .slice(0, 3);
 
   return (
     <ServiceDetailView
+      slug={slug}
       initialService={service}
       initialRelated={related}
       initialSettings={settings}

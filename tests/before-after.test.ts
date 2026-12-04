@@ -2,8 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BEFORE_AFTER_PRESETS,
+  beginDragSession,
   calculatePointerPercentage,
+  cancelDragSession,
   clampSliderPosition,
+  endDragSession,
+  moveDragSession,
   resolveSliderKeyboardPosition,
 } from "../src/lib/public/before-after.ts";
 
@@ -41,4 +45,28 @@ test("BEFORE_AFTER_PRESETS expone controles explícitos sin arrastre (100, 50, 0
     BEFORE_AFTER_PRESETS.map((p) => p.position),
     [100, 50, 0]
   );
+});
+
+test("sesión de arrastre rastrea 1:1 desde el primer pointermove sin depender de re-render", () => {
+  const started = beginDragSession(50, 220, 100, 400);
+  assert.equal(started.active, true);
+  assert.equal(started.originPosition, 50);
+  assert.equal(started.currentPosition, 30);
+
+  const moved = moveDragSession(started, 380, 100, 400);
+  assert.equal(moved.active, true);
+  assert.equal(moved.currentPosition, 70);
+
+  const committed = endDragSession(moved);
+  assert.equal(committed.active, false);
+  assert.equal(committed.committedPosition, 70);
+});
+
+test("cancelDragSession restaura la posición original si el navegador cancela el gesto (ej. scroll vertical táctil)", () => {
+  const started = beginDragSession(50, 140, 100, 400);
+  assert.equal(started.currentPosition, 10);
+
+  const cancelled = cancelDragSession(started);
+  assert.equal(cancelled.active, false);
+  assert.equal(cancelled.restoredPosition, 50);
 });

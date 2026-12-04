@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GalleryDetailView } from "@/components/public/gallery-detail-view";
-import { apiClient } from "@/lib/api/client";
+import { API_MODE, apiClient } from "@/lib/api/client";
+import type { PublicGalleryCaseDto } from "@/lib/api/types";
 
 interface GalleryDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -62,17 +63,23 @@ async function GalleryDetailContent({
 }) {
   const { slug } = await params;
 
-  let galleryCase;
+  let galleryCase: PublicGalleryCaseDto | null = null;
   try {
     galleryCase = await apiClient.public.getGalleryBySlug(slug);
   } catch {
-    notFound();
+    if (API_MODE === "http") {
+      notFound();
+    }
   }
 
   const settings = await apiClient.public.getSiteSettings();
 
   return (
-    <GalleryDetailView initialCase={galleryCase} initialSettings={settings} />
+    <GalleryDetailView
+      slug={slug}
+      initialCase={galleryCase}
+      initialSettings={settings}
+    />
   );
 }
 

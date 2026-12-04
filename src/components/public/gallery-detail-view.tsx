@@ -6,11 +6,14 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CalendarBlankIcon,
+  CameraIcon,
   ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
 import { EquipmentCategoryIcon } from "@/components/shared/domain-icons";
+import { EmptyState } from "@/components/shared/empty-state";
 import { BeforeAfterSlider } from "@/components/public/before-after-slider";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
@@ -24,18 +27,22 @@ import {
   buildServiceWhatsappMessage,
   buildWhatsappUrl,
 } from "@/lib/formatters/whatsapp";
+import { resolveDetailSyncState } from "@/lib/public/detail-sync";
 
 interface GalleryDetailViewProps {
-  initialCase: PublicGalleryCaseDto;
+  slug: string;
+  initialCase: PublicGalleryCaseDto | null;
   initialSettings: PublicSiteSettingsDto;
 }
 
 export function GalleryDetailView({
+  slug,
   initialCase,
   initialSettings,
 }: GalleryDetailViewProps) {
-  const [galleryCase, setGalleryCase] =
-    React.useState<PublicGalleryCaseDto>(initialCase);
+  const [syncedCase, setSyncedCase] =
+    React.useState<PublicGalleryCaseDto | null>(initialCase);
+  const [hasSynced, setHasSynced] = React.useState(false);
   const [settings, setSettings] =
     React.useState<PublicSiteSettingsDto>(initialSettings);
 
@@ -43,11 +50,12 @@ export function GalleryDetailView({
     let active = true;
     const sync = () => {
       void Promise.all([
-        apiClient.public.getGalleryBySlug(initialCase.slug).catch(() => null),
+        apiClient.public.getGalleryBySlug(slug).catch(() => null),
         apiClient.public.getSiteSettings(),
       ]).then(([nextCase, nextSettings]) => {
         if (!active) return;
-        if (nextCase) setGalleryCase(nextCase);
+        setSyncedCase(nextCase);
+        setHasSynced(true);
         setSettings(nextSettings);
       });
     };
@@ -58,22 +66,53 @@ export function GalleryDetailView({
       active = false;
       unsubscribe();
     };
-  }, [initialCase.slug]);
+  }, [slug]);
 
-  const publicPhotos = React.useMemo(
-    () => galleryCase.photos.filter((photo) => photo.isPublic === true),
-    [galleryCase.photos]
-  );
+  const resolved = resolveDetailSyncState({
+    initialItem: initialCase,
+    syncedItem: syncedCase,
+    hasSynced,
+  });
 
-  const beforePhotos = React.useMemo(
-    () => publicPhotos.filter((photo) => photo.stage === "BEFORE"),
-    [publicPhotos]
-  );
+  if (resolved.status === "loading") {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-5 md:px-6 lg:py-14">
+        <Skeleton className="mb-6 h-5 w-64" />
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="mt-4 aspect-[16/10] w-full rounded-2xl" />
+      </div>
+    );
+  }
 
-  const afterPhotos = React.useMemo(
-    () => publicPhotos.filter((photo) => photo.stage === "AFTER"),
-    [publicPhotos]
+  if (resolved.status === "not-found") {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-5 md:px-6">
+        <EmptyState
+          icon={<CameraIcon size={24} aria-hidden="true" />}
+          title="Caso de galería no disponible"
+          description="Este caso no existe o aún se encuentra en estado Borrador."
+          action={
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/galeria" />}
+            >
+              <ArrowLeftIcon size={15} aria-hidden="true" />
+              Volver a la Galería
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  const galleryCase = resolved.item;
+
+  const publicPhotos = galleryCase.photos.filter(
+    (photo) => photo.isPublic === true
   );
+  const beforePhotos = publicPhotos.filter((photo) => photo.stage === "BEFORE");
+  const afterPhotos = publicPhotos.filter((photo) => photo.stage === "AFTER");
 
   const whatsappUrl = buildWhatsappUrl(
     settings.whatsappNumber,

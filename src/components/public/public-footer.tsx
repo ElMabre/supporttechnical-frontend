@@ -28,7 +28,7 @@ export function PublicFooter({ settings }: PublicFooterProps) {
 
   return (
     <footer className="border-t border-border bg-card text-foreground">
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-5 md:px-6 lg:pb-12">
+      <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-5 md:px-6">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
             <Link
