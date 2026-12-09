@@ -196,3 +196,53 @@ test("buildActiveOrdersBreakdown ordena estados operativos relevantes con conteo
     ]
   );
 });
+
+import {
+  createSessionRequestTracker,
+  getFirstInvalidFieldId,
+} from "../src/lib/auth/admin-session-core.ts";
+
+test("createSessionRequestTracker descarta resoluciones obsoletas ante login o logout concurrente", () => {
+  const tracker = createSessionRequestTracker();
+
+  // Simula boot (fetchMe) en vuelo mientras el usuario inicia sesión
+  const bootToken = tracker.begin();
+  assert.equal(tracker.isCurrent(bootToken), true);
+
+  const loginToken = tracker.begin();
+  assert.equal(tracker.isCurrent(bootToken), false);
+  assert.equal(tracker.isCurrent(loginToken), true);
+
+  // Un logout posterior invalida tanto boot como login previos
+  const logoutToken = tracker.begin();
+  assert.equal(tracker.isCurrent(loginToken), false);
+  assert.equal(tracker.isCurrent(logoutToken), true);
+});
+
+test("getFirstInvalidFieldId retorna el primer campo inválido según orden visual del formulario", () => {
+  assert.equal(
+    getFirstInvalidFieldId(
+      { password: "Requerida" },
+      [
+        ["email", "admin-email"],
+        ["password", "admin-password"],
+      ]
+    ),
+    "admin-password"
+  );
+  assert.equal(
+    getFirstInvalidFieldId(
+      { currentPassword: "Req", newPassword: "Corta" },
+      [
+        ["currentPassword", "cp-current"],
+        ["newPassword", "cp-new"],
+        ["confirmPassword", "cp-confirm"],
+      ]
+    ),
+    "cp-current"
+  );
+  assert.equal(
+    getFirstInvalidFieldId({}, [["email", "admin-email"]]),
+    null
+  );
+});

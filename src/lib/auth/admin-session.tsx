@@ -7,6 +7,7 @@ import type { AdminUser } from "@/lib/api/types";
 import {
   MOCK_ADMIN_SESSION_KEY,
   clearMockAdminSession,
+  createSessionRequestTracker,
   resolveAdminSessionOnBoot,
   writeMockAdminSession,
   type AdminSessionStatus,
@@ -40,25 +41,31 @@ export function AdminSessionProvider({
   const router = useRouter();
   const [user, setUser] = React.useState<AdminUser | null>(null);
   const [status, setStatus] = React.useState<AdminSessionStatus>("loading");
+  const requestTrackerRef = React.useRef(createSessionRequestTracker());
 
   const checkSession = React.useCallback(async () => {
+    const token = requestTrackerRef.current.begin();
     const result = await resolveAdminSessionOnBoot({
       apiMode: API_MODE,
       storage: getBrowserStorage(),
       fetchMe: () => apiClient.auth.me(),
     });
+    if (!requestTrackerRef.current.isCurrent(token)) {
+      return;
+    }
     setUser(result.user);
     setStatus(result.status);
   }, []);
 
   React.useEffect(() => {
     let active = true;
+    const token = requestTrackerRef.current.begin();
     void resolveAdminSessionOnBoot({
       apiMode: API_MODE,
       storage: getBrowserStorage(),
       fetchMe: () => apiClient.auth.me(),
     }).then((result) => {
-      if (!active) return;
+      if (!active || !requestTrackerRef.current.isCurrent(token)) return;
       setUser(result.user);
       setStatus(result.status);
     });
@@ -77,7 +84,11 @@ export function AdminSessionProvider({
   }, [checkSession]);
 
   const login = React.useCallback(async (email: string, password: string) => {
+    const token = requestTrackerRef.current.begin();
     const authenticatedUser = await apiClient.auth.login(email, password);
+    if (!requestTrackerRef.current.isCurrent(token)) {
+      return authenticatedUser;
+    }
     if (API_MODE === "mock") {
       writeMockAdminSession(getBrowserStorage());
     }
@@ -87,15 +98,18 @@ export function AdminSessionProvider({
   }, []);
 
   const logout = React.useCallback(async () => {
+    const token = requestTrackerRef.current.begin();
     try {
       await apiClient.auth.logout();
     } finally {
-      if (API_MODE === "mock") {
-        clearMockAdminSession(getBrowserStorage());
+      if (requestTrackerRef.current.isCurrent(token)) {
+        if (API_MODE === "mock") {
+          clearMockAdminSession(getBrowserStorage());
+        }
+        setUser(null);
+        setStatus("unauthenticated");
+        router.replace("/admin/login");
       }
-      setUser(null);
-      setStatus("unauthenticated");
-      router.replace("/admin/login");
     }
   }, [router]);
 

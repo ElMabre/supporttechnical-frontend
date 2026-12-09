@@ -121,6 +121,36 @@ export function validateLoginForm(
   return errors;
 }
 
+export interface SessionRequestTracker {
+  begin: () => number;
+  isCurrent: (token: number) => boolean;
+}
+
+export function createSessionRequestTracker(): SessionRequestTracker {
+  let latestToken = 0;
+  return {
+    begin() {
+      latestToken += 1;
+      return latestToken;
+    },
+    isCurrent(token: number) {
+      return token === latestToken;
+    },
+  };
+}
+
+export function getFirstInvalidFieldId<K extends string>(
+  errors: Partial<Record<K, string | undefined>>,
+  fieldOrder: readonly (readonly [K, string])[]
+): string | null {
+  for (const [key, elementId] of fieldOrder) {
+    if (Boolean(errors[key])) {
+      return elementId;
+    }
+  }
+  return null;
+}
+
 export interface ChangePasswordFormErrors {
   currentPassword?: string;
   newPassword?: string;

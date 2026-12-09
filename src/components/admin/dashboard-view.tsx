@@ -291,7 +291,7 @@ export function DashboardView() {
             </div>
             <Link
               href="/admin/solicitudes"
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline md:min-h-8"
             >
               Ver todas
               <ArrowRightIcon size={13} weight="bold" aria-hidden="true" />
@@ -352,7 +352,7 @@ export function DashboardView() {
                       <Button
                         variant="whatsapp-outline"
                         size="xs"
-                        className="min-h-8 px-2.5 text-xs"
+                        className="min-h-11 px-3 text-xs md:min-h-8 md:px-2.5"
                         nativeButton={false}
                         render={
                           <a
@@ -368,7 +368,7 @@ export function DashboardView() {
 
                       <Link
                         href={`/admin/solicitudes?focus=${req.id}`}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 md:min-h-8 md:px-2"
                       >
                         Atender / Convertir
                         <ArrowRightIcon size={13} aria-hidden="true" />
@@ -400,7 +400,7 @@ export function DashboardView() {
             </div>
             <Link
               href="/admin/ordenes"
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline md:min-h-8"
             >
               Ver todas
               <ArrowRightIcon size={13} weight="bold" aria-hidden="true" />
@@ -427,8 +427,8 @@ export function DashboardView() {
             </div>
           ) : (
             <>
-              {/* DESKTOP / TABLET (>= 768px): Tabla HTML semántica densa */}
-              <div className="hidden md:block">
+              {/* DESKTOP / TABLET (>= 768px): Tabla HTML semántica densa (4 columnas equilibradas) */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-border bg-muted text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -441,11 +441,8 @@ export function DashboardView() {
                       <th scope="col" className="px-3 py-2.5">
                         Estado
                       </th>
-                      <th scope="col" className="px-3 py-2.5">
-                        Pago
-                      </th>
                       <th scope="col" className="px-4 py-2.5 text-right">
-                        Total / Saldo
+                        Total y pago
                       </th>
                     </tr>
                   </thead>
@@ -463,7 +460,7 @@ export function DashboardView() {
                             {order.code}
                           </Link>
                         </td>
-                        <td className="max-w-[220px] px-3 py-2.5 align-middle">
+                        <td className="max-w-[260px] px-3 py-2.5 align-middle">
                           <Link
                             href={`/admin/ordenes/${order.id}`}
                             className="block min-w-0"
@@ -479,22 +476,24 @@ export function DashboardView() {
                         <td className="px-3 py-2.5 align-middle">
                           <OrderStatusBadge status={order.status} />
                         </td>
-                        <td className="px-3 py-2.5 align-middle">
-                          <PaymentStatusBadge status={order.paymentStatus} />
-                        </td>
                         <td className="px-4 py-2.5 text-right align-middle whitespace-nowrap">
-                          <div className="font-mono text-xs font-semibold text-foreground tabular-clp">
-                            <ClpAmount amount={order.totalChargedClp} />
+                          <div className="flex flex-col items-end gap-1">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <span className="font-mono text-xs font-semibold text-foreground tabular-clp">
+                                <ClpAmount amount={order.totalChargedClp} />
+                              </span>
+                              <PaymentStatusBadge status={order.paymentStatus} />
+                            </div>
+                            {order.balanceDueClp > 0 ? (
+                              <span className="font-mono text-[11px] text-warning tabular-clp">
+                                Saldo <ClpAmount amount={order.balanceDueClp} />
+                              </span>
+                            ) : (
+                              <span className="font-mono text-[11px] text-success">
+                                Al día
+                              </span>
+                            )}
                           </div>
-                          {order.balanceDueClp > 0 ? (
-                            <div className="font-mono text-[11px] text-warning tabular-clp">
-                              Saldo <ClpAmount amount={order.balanceDueClp} />
-                            </div>
-                          ) : (
-                            <div className="font-mono text-[11px] text-success">
-                              Al día
-                            </div>
-                          )}
                         </td>
                       </tr>
                     ))}
@@ -511,7 +510,7 @@ export function DashboardView() {
                       className="flex flex-col gap-1.5 px-4 py-3 transition-colors active:bg-muted/60"
                     >
                       {/* Línea 1: Código mono + Badge de estado */}
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs font-semibold text-primary tabular-clp">
                           {order.code}
                         </span>
@@ -529,8 +528,8 @@ export function DashboardView() {
                       </div>
 
                       {/* Línea 3: Total/Saldo CLP + Pago + acceso */}
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-mono text-xs font-semibold text-foreground tabular-clp">
                             <ClpAmount amount={order.totalChargedClp} />
                           </span>
@@ -540,7 +539,7 @@ export function DashboardView() {
                             </span>
                           ) : null}
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex shrink-0 items-center gap-1.5">
                           <PaymentStatusBadge status={order.paymentStatus} />
                           <CaretRightIcon
                             size={14}

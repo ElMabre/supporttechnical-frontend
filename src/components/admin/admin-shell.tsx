@@ -50,6 +50,7 @@ import {
 } from "@/lib/admin/admin-nav";
 import { useAdminSession } from "@/lib/auth/admin-session";
 import {
+  getFirstInvalidFieldId,
   resolveAdminRouteDecision,
   validateChangePasswordForm,
   type ChangePasswordFormErrors,
@@ -137,6 +138,7 @@ function ChangePasswordDialog({
   const [errors, setErrors] = React.useState<ChangePasswordFormErrors>({});
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  const serverErrorRef = React.useRef<HTMLParagraphElement | null>(null);
 
   const resetForm = () => {
     setCurrentPassword("");
@@ -163,7 +165,15 @@ function ChangePasswordDialog({
       confirmPassword
     );
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    const firstInvalidId = getFirstInvalidFieldId(validationErrors, [
+      ["currentPassword", "cp-current"],
+      ["newPassword", "cp-new"],
+      ["confirmPassword", "cp-confirm"],
+    ]);
+    if (firstInvalidId) {
+      document.getElementById(firstInvalidId)?.focus();
+      return;
+    }
 
     setSaving(true);
     try {
@@ -176,6 +186,9 @@ function ChangePasswordDialog({
           ? error.message
           : "No fue posible cambiar la contraseña.";
       setServerError(message);
+      requestAnimationFrame(() => {
+        serverErrorRef.current?.focus();
+      });
     } finally {
       setSaving(false);
     }
@@ -183,7 +196,7 @@ function ChangePasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Cambiar contraseña</DialogTitle>
           <DialogDescription>
@@ -193,8 +206,10 @@ function ChangePasswordDialog({
 
         {serverError ? (
           <p
+            ref={serverErrorRef}
+            tabIndex={-1}
             role="alert"
-            className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+            className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive outline-none"
           >
             {serverError}
           </p>
@@ -215,11 +230,14 @@ function ChangePasswordDialog({
                 setErrors((prev) => ({ ...prev, currentPassword: undefined }));
               }}
               aria-invalid={Boolean(errors.currentPassword)}
+              aria-describedby={
+                errors.currentPassword ? "cp-current-error" : undefined
+              }
               disabled={saving}
-              className="h-9 border-border-strong bg-card"
+              className="h-11 border-border-strong bg-card sm:h-9"
             />
             {errors.currentPassword ? (
-              <p className="text-xs text-destructive">
+              <p id="cp-current-error" className="text-xs text-destructive">
                 {errors.currentPassword}
               </p>
             ) : null}
@@ -239,11 +257,14 @@ function ChangePasswordDialog({
                 setErrors((prev) => ({ ...prev, newPassword: undefined }));
               }}
               aria-invalid={Boolean(errors.newPassword)}
+              aria-describedby={errors.newPassword ? "cp-new-error" : undefined}
               disabled={saving}
-              className="h-9 border-border-strong bg-card"
+              className="h-11 border-border-strong bg-card sm:h-9"
             />
             {errors.newPassword ? (
-              <p className="text-xs text-destructive">{errors.newPassword}</p>
+              <p id="cp-new-error" className="text-xs text-destructive">
+                {errors.newPassword}
+              </p>
             ) : null}
           </div>
 
@@ -261,11 +282,14 @@ function ChangePasswordDialog({
                 setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
               }}
               aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={
+                errors.confirmPassword ? "cp-confirm-error" : undefined
+              }
               disabled={saving}
-              className="h-9 border-border-strong bg-card"
+              className="h-11 border-border-strong bg-card sm:h-9"
             />
             {errors.confirmPassword ? (
-              <p className="text-xs text-destructive">
+              <p id="cp-confirm-error" className="text-xs text-destructive">
                 {errors.confirmPassword}
               </p>
             ) : null}
@@ -275,12 +299,18 @@ function ChangePasswordDialog({
             <Button
               type="button"
               variant="outline"
+              className="min-h-11 sm:min-h-9"
               onClick={() => handleOpenChange(false)}
               disabled={saving}
             >
               Cancelar
             </Button>
-            <Button type="submit" variant="default" disabled={saving}>
+            <Button
+              type="submit"
+              variant="default"
+              className="min-h-11 sm:min-h-9"
+              disabled={saving}
+            >
               {saving ? "Guardando..." : "Guardar clave"}
             </Button>
           </DialogFooter>
@@ -449,11 +479,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {/* BARRA SUPERIOR COMPACTA (56px + safe-area-inset-top) */}
         <header className="sticky top-0 z-20 border-b border-border bg-card/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
           <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-1.5">
               <Link
                 href="/admin"
                 aria-label="Inicio del Panel Administrador"
-                className="inline-flex shrink-0 items-center lg:hidden"
+                className="-ml-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md lg:hidden"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -497,7 +527,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Button
                 variant="default"
                 size="default"
-                className="min-h-9 shrink-0 px-3 text-xs font-semibold sm:text-sm"
+                className="min-h-11 shrink-0 px-3 text-xs font-semibold sm:min-h-9 sm:text-sm"
                 nativeButton={false}
                 render={<Link href="/admin/ordenes?nueva=1" />}
               >
@@ -509,10 +539,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* CONTENIDO SCROLLEABLE (reserva pb-24 en móvil para barra inferior 64px) */}
+        {/* CONTENIDO SCROLLEABLE (reserva 64px + safe-area-inset-bottom en móvil) */}
         <main
           id="admin-main-content"
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-24 lg:px-6 lg:pt-5 lg:pb-8"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:px-6 lg:pt-5 lg:pb-8"
         >
           {children}
         </main>
@@ -579,7 +609,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent
           side="right"
-          className="w-[86vw] max-w-sm overflow-y-auto overscroll-contain p-0 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+          className="w-[86vw] max-w-sm overflow-y-auto overscroll-contain p-0 pt-[env(safe-area-inset-top,0px)] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
         >
           <SheetHeader className="border-b border-border px-4 py-4 text-left">
             <SheetTitle>
@@ -612,13 +642,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="ST-2026-0001, cliente o equipo"
-                  className="h-10 border-border-strong bg-background"
+                  className="h-11 border-border-strong bg-background"
                 />
                 <Button
                   type="submit"
                   variant="outline"
                   size="icon"
-                  className="size-10 shrink-0"
+                  className="size-11 shrink-0"
                   aria-label="Buscar órdenes"
                 >
                   <MagnifyingGlassIcon size={17} aria-hidden="true" />

@@ -20,6 +20,7 @@ import { ApiError } from "@/lib/api/types";
 import { useAdminSession } from "@/lib/auth/admin-session";
 import {
   DEMO_ADMIN_CREDENTIALS,
+  getFirstInvalidFieldId,
   validateLoginForm,
   type LoginFormErrors,
 } from "@/lib/auth/admin-session-core";
@@ -49,7 +50,12 @@ export default function AdminLoginPage() {
 
     const validationErrors = validateLoginForm(email, password);
     setFieldErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    const firstInvalidId = getFirstInvalidFieldId(validationErrors, [
+      ["email", "admin-email"],
+      ["password", "admin-password"],
+    ]);
+    if (firstInvalidId) {
+      document.getElementById(firstInvalidId)?.focus();
       return;
     }
 
@@ -142,7 +148,7 @@ export default function AdminLoginPage() {
                   fieldErrors.email ? "admin-email-error" : undefined
                 }
                 disabled={submitting}
-                className="h-10 border-border-strong bg-card"
+                className="h-11 border-border-strong bg-card md:h-10"
               />
               {fieldErrors.email ? (
                 <p
@@ -181,7 +187,7 @@ export default function AdminLoginPage() {
                     fieldErrors.password ? "admin-password-error" : undefined
                   }
                   disabled={submitting}
-                  className="h-10 border-border-strong bg-card pr-10"
+                  className="h-11 border-border-strong bg-card pr-11 md:h-10"
                 />
                 <button
                   type="button"
@@ -190,7 +196,7 @@ export default function AdminLoginPage() {
                     showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                   }
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground"
+                  className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {showPassword ? (
                     <EyeSlashIcon size={17} aria-hidden="true" />
@@ -231,7 +237,8 @@ export default function AdminLoginPage() {
                 <button
                   type="button"
                   onClick={handleQuickDemoFill}
-                  className="min-h-7 rounded px-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+                  disabled={submitting}
+                  className="min-h-11 rounded px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50 sm:min-h-8 sm:px-2"
                 >
                   Completar
                 </button>
@@ -255,7 +262,7 @@ export default function AdminLoginPage() {
         <div className="text-center">
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <ArrowLeftIcon size={14} aria-hidden="true" />
             Volver al Sitio Público
