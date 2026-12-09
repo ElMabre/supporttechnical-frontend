@@ -89,9 +89,9 @@ function AdminNavIcon({
 
 export function AdminShellSkeleton() {
   return (
-    <div className="flex min-h-[100dvh] bg-background">
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-card lg:flex lg:flex-col">
-        <div className="flex h-14 items-center border-b border-border px-4">
+    <div className="flex min-h-[100svh] bg-background">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col">
+        <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
           <Skeleton className="h-7 w-40" />
         </div>
         <div className="flex-1 space-y-2 p-3">
@@ -102,17 +102,19 @@ export function AdminShellSkeleton() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
-          <Skeleton className="h-5 w-32" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="hidden h-9 w-64 md:block" />
-            <Skeleton className="h-9 w-28" />
+        <header className="sticky top-0 z-20 border-b border-border bg-card pt-[env(safe-area-inset-top,0px)]">
+          <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
+            <Skeleton className="h-5 w-32" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="hidden h-9 w-64 md:block lg:w-72" />
+              <Skeleton className="h-11 w-24 sm:h-9 sm:w-28" />
+            </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 lg:p-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:px-6 lg:pt-5 lg:pb-8">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-28 w-full rounded-lg" />
+              <Skeleton key={index} className="h-36 w-full rounded-lg" />
             ))}
           </div>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -120,6 +122,17 @@ export function AdminShellSkeleton() {
             <Skeleton className="h-72 w-full rounded-lg" />
           </div>
         </main>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
+      >
+        <div className="grid h-16 grid-cols-5 items-center gap-2 px-3">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Skeleton key={index} className="mx-auto h-8 w-11 rounded-md" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -308,7 +321,7 @@ function ChangePasswordDialog({
             <Button
               type="submit"
               variant="default"
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 min-w-[132px] sm:min-h-9"
               disabled={saving}
             >
               {saving ? "Guardando..." : "Guardar clave"}
@@ -374,7 +387,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-[100dvh] bg-background text-foreground">
+    <div className="flex min-h-[100svh] bg-background text-foreground">
       <a
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 text-sm font-semibold text-primary-foreground"
@@ -383,7 +396,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* SIDEBAR FIJO DESKTOP (240px en >= 1024px) */}
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-[100dvh] lg:flex-col">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col">
         <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
           <Link
             href="/admin"

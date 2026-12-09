@@ -12,6 +12,7 @@ import {
 import { NewOrderDialog } from "@/components/admin/new-order-dialog";
 import { ClpAmount } from "@/components/shared/clp-amount";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListPagination } from "@/components/shared/list-pagination";
 import {
   DeliveryModeBadge,
   OrderStatusBadge,
@@ -41,6 +42,7 @@ import {
   ORDER_STATUS_LABELS,
   ORDER_TYPE_LABELS,
 } from "@/lib/domain/labels";
+import { paginateItems } from "@/lib/admin/hito5-cms-helpers";
 import { formatDateCl } from "@/lib/formatters/clp";
 
 const ORDER_TYPES = Object.keys(ORDER_TYPE_LABELS) as OrderType[];
@@ -91,6 +93,7 @@ export function OrdersList() {
 
   const [typeFilter, setTypeFilter] = React.useState<OrderType | "ALL">("ALL");
   const [includeArchived, setIncludeArchived] = React.useState(false);
+  const [page, setPage] = React.useState(1);
   const [orders, setOrders] = React.useState<ServiceOrderSummaryDto[] | null>(
     null
   );
@@ -184,6 +187,8 @@ export function OrdersList() {
     statusFilter !== "ALL" ||
     typeFilter !== "ALL" ||
     includeArchived;
+
+  const paginatedOrders = paginateItems(orders, page, 20);
 
   return (
     <div className="space-y-4">
@@ -354,7 +359,7 @@ export function OrdersList() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {orders.map((order) => (
+                {paginatedOrders.items.map((order) => (
                   <tr
                     key={order.id}
                     className="h-12 transition-colors hover:bg-muted/35"
@@ -435,7 +440,7 @@ export function OrdersList() {
 
           {/* MÓVIL (< 768px): Tarjetas compactas de 3 líneas */}
           <ul className="divide-y divide-border md:hidden">
-            {orders.map((order) => (
+            {paginatedOrders.items.map((order) => (
               <li key={order.id}>
                 <Link
                   href={`/admin/ordenes/${order.id}`}
@@ -500,6 +505,17 @@ export function OrdersList() {
               </li>
             ))}
           </ul>
+
+          <ListPagination
+            currentPage={paginatedOrders.currentPage}
+            totalPages={paginatedOrders.totalPages}
+            startIndex={paginatedOrders.startIndex}
+            endIndex={paginatedOrders.endIndex}
+            total={paginatedOrders.total}
+            singularLabel="orden"
+            pluralLabel="órdenes"
+            onPageChange={setPage}
+          />
         </section>
       )}
 

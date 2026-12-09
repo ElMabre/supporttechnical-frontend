@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
 import { EquipmentCategoryIcon } from "@/components/shared/domain-icons";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListPagination } from "@/components/shared/list-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,6 +32,7 @@ import {
   validateClientForm,
   type ClientFormErrors,
 } from "@/lib/admin/hito4a-helpers";
+import { paginateItems } from "@/lib/admin/hito5-cms-helpers";
 import { getFirstInvalidFieldId } from "@/lib/auth/admin-session-core";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
@@ -284,6 +286,7 @@ export function ClientsManager() {
   const [clients, setClients] = React.useState<ClientDetailDto[] | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [page, setPage] = React.useState(1);
   const reqIdRef = React.useRef(0);
 
   React.useEffect(() => {
@@ -441,7 +444,7 @@ export function ClientsManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {clients.map((client) => {
+                {paginateItems(clients, page, 20).items.map((client) => {
                   const whatsappHref = buildWhatsappUrl(
                     client.phone,
                     `Hola ${client.fullName}, te escribimos desde SupportTechnical.`
@@ -452,15 +455,18 @@ export function ClientsManager() {
                       key={client.id}
                       className="h-12 transition-colors hover:bg-muted/35"
                     >
-                      <td className="px-4 py-2.5 align-middle">
+                      <td className="max-w-[240px] px-4 py-2.5 align-middle">
                         <Link
                           href={`/admin/clientes/${client.id}`}
-                          className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline"
+                          className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline break-anywhere"
                         >
                           {client.fullName}
                         </Link>
                         {client.notes ? (
-                          <p className="max-w-[220px] truncate text-xs text-muted-foreground">
+                          <p
+                            title={client.notes}
+                            className="max-w-[220px] truncate text-xs text-muted-foreground"
+                          >
                             {client.notes}
                           </p>
                         ) : null}
@@ -470,7 +476,10 @@ export function ClientsManager() {
                         <p className="font-mono text-xs text-foreground tabular-clp">
                           {client.phone}
                         </p>
-                        <p className="max-w-[220px] truncate text-xs text-muted-foreground">
+                        <p
+                          title={client.email ?? undefined}
+                          className="max-w-[220px] truncate text-xs text-muted-foreground"
+                        >
                           {client.email ?? "Sin correo"}
                         </p>
                       </td>
@@ -551,7 +560,7 @@ export function ClientsManager() {
 
           {/* MÓVIL (< 768px): Tarjetas operativas */}
           <ul className="divide-y divide-border md:hidden">
-            {clients.map((client) => (
+            {paginateItems(clients, page, 20).items.map((client) => (
               <li key={client.id}>
                 <Link
                   href={`/admin/clientes/${client.id}`}
@@ -605,6 +614,22 @@ export function ClientsManager() {
               </li>
             ))}
           </ul>
+
+          {(() => {
+            const paged = paginateItems(clients, page, 20);
+            return (
+              <ListPagination
+                currentPage={paged.currentPage}
+                totalPages={paged.totalPages}
+                startIndex={paged.startIndex}
+                endIndex={paged.endIndex}
+                total={paged.total}
+                singularLabel="cliente"
+                pluralLabel="clientes"
+                onPageChange={setPage}
+              />
+            );
+          })()}
         </section>
       )}
 

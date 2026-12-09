@@ -37,6 +37,7 @@ export function BrandLogo({
       : "/brand/logo-st.png";
 
   const imageSizeClass = size === "sm" ? "size-8" : "size-9";
+  const imagePixelSize = size === "sm" ? 32 : 36;
   const textSizeClass = size === "sm" ? "text-base" : "text-lg";
 
   return (
@@ -46,8 +47,8 @@ export function BrandLogo({
         src={resolvedSrc}
         alt=""
         aria-hidden="true"
-        width={36}
-        height={36}
+        width={imagePixelSize}
+        height={imagePixelSize}
         className={cn(
           imageSizeClass,
           "shrink-0 object-contain",

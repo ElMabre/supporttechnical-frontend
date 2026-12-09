@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { ClpAmount } from "@/components/shared/clp-amount";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListPagination } from "@/components/shared/list-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -62,6 +63,7 @@ import {
   type InventoryMovement,
   type InventoryMovementType,
 } from "@/lib/api/types";
+import { paginateItems } from "@/lib/admin/hito5-cms-helpers";
 import { INVENTORY_MOVEMENT_LABELS } from "@/lib/domain/labels";
 import { cn } from "@/lib/utils";
 
@@ -1017,6 +1019,7 @@ export function InventoryManager() {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState<string>("ALL");
   const [showInactive, setShowInactive] = React.useState(false);
+  const [page, setPage] = React.useState(1);
 
   const [itemDialog, setItemDialog] = React.useState<{
     open: boolean;
@@ -1335,7 +1338,7 @@ export function InventoryManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filteredItems.map((item) => (
+                {paginateItems(filteredItems, page, 20).items.map((item) => (
                   <tr
                     key={item.id}
                     className={cn(
@@ -1343,7 +1346,10 @@ export function InventoryManager() {
                       !item.isActive && "opacity-65"
                     )}
                   >
-                    <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                    <td
+                      title={item.sku ?? undefined}
+                      className="max-w-[160px] truncate px-4 py-2.5 font-mono text-xs text-muted-foreground"
+                    >
                       {item.sku ?? "—"}
                     </td>
                     <td className="max-w-xs px-3 py-2.5">
@@ -1357,7 +1363,7 @@ export function InventoryManager() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground break-anywhere">
                         {item.category}
                         {item.description ? ` · ${item.description}` : ""}
                       </p>
@@ -1466,7 +1472,7 @@ export function InventoryManager() {
 
           {/* Móvil (< 768px): Tarjetas operativas compactas con áreas táctiles >= 44×44px */}
           <ul className="divide-y divide-border md:hidden">
-            {filteredItems.map((item) => (
+            {paginateItems(filteredItems, page, 20).items.map((item) => (
               <li
                 key={item.id}
                 className={cn("space-y-3 p-4", !item.isActive && "opacity-70")}
@@ -1483,12 +1489,12 @@ export function InventoryManager() {
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground break-anywhere">
                       {item.category}
                       {item.sku ? (
                         <>
                           {" · "}
-                          <span className="font-mono">{item.sku}</span>
+                          <span className="font-mono break-anywhere">{item.sku}</span>
                         </>
                       ) : null}
                     </p>
@@ -1584,6 +1590,22 @@ export function InventoryManager() {
               </li>
             ))}
           </ul>
+
+          {(() => {
+            const paged = paginateItems(filteredItems, page, 20);
+            return (
+              <ListPagination
+                currentPage={paged.currentPage}
+                totalPages={paged.totalPages}
+                startIndex={paged.startIndex}
+                endIndex={paged.endIndex}
+                total={paged.total}
+                singularLabel="ítem"
+                pluralLabel="ítems"
+                onPageChange={setPage}
+              />
+            );
+          })()}
         </section>
       )}
 

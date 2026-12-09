@@ -34,7 +34,7 @@ export function PublicShell({ initialSettings, children }: PublicShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-[100svh] flex-col bg-background text-foreground">
       <PublicHeader settings={settings} />
       <main id="contenido-principal" className="flex-1">
         {children}

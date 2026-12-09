@@ -178,7 +178,7 @@ export function PublicFooter({ settings }: PublicFooterProps) {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>
+          <p className="min-w-0 break-anywhere">
             © 2026 {formatBrandDomain(settings.businessName)}. Todos los
             derechos reservados · Casos públicos anonimizados.
           </p>

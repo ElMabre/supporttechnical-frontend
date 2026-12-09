@@ -131,8 +131,16 @@ export function ServicesCatalog({
       {filteredServices.length === 0 ? (
         <EmptyState
           icon={<WrenchIcon size={22} aria-hidden="true" />}
-          title="No hay servicios en esta categoría"
-          description="Prueba seleccionando otra categoría o escríbenos directamente para evaluar tu equipo."
+          title={
+            services.length === 0
+              ? "Aún no hay servicios publicados"
+              : "No hay servicios en esta categoría"
+          }
+          description={
+            services.length === 0
+              ? "Puedes escribirnos por WhatsApp o enviar una solicitud de revisión para evaluar tu equipo."
+              : "Prueba seleccionando otra categoría o escríbenos directamente para evaluar tu equipo."
+          }
           action={
             selectedCategory !== "ALL" ? (
               <Button
@@ -158,7 +166,7 @@ export function ServicesCatalog({
             return (
               <Card
                 key={service.id}
-                className="flex h-full flex-col justify-between border border-border bg-card shadow-[var(--shadow-sm)] ring-0 transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
+                className="flex h-full min-w-0 flex-col justify-between border border-border bg-card shadow-[var(--shadow-sm)] ring-0 transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
               >
                 <CardHeader className="gap-3">
                   <div className="flex items-center justify-between gap-2">
@@ -168,11 +176,11 @@ export function ServicesCatalog({
                         className="size-5"
                       />
                     </span>
-                    <span className="inline-flex items-center rounded-full border border-border bg-muted/70 px-2.5 py-0.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-muted/70 px-2.5 py-0.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
                       {EQUIPMENT_CATEGORY_LABELS[service.category]}
                     </span>
                   </div>
-                  <CardTitle className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl">
+                  <CardTitle className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl break-anywhere">
                     <Link
                       href={`/servicios/${service.slug}`}
                       className="transition-colors hover:text-primary"
@@ -182,8 +190,8 @@ export function ServicesCatalog({
                   </CardTitle>
                 </CardHeader>
 
-                <CardContent className="flex-1 space-y-3">
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                <CardContent className="min-w-0 flex-1 space-y-3">
+                  <p className="text-sm leading-relaxed text-muted-foreground break-anywhere">
                     {service.shortDescription}
                   </p>
 

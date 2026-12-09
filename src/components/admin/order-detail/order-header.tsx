@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { copyTextWithFallback } from "@/lib/admin/hito4a-helpers";
+import { formatCountEs } from "@/lib/admin/hito5-cms-helpers";
 import { apiClient } from "@/lib/api/client";
 import {
   ApiError,
@@ -118,7 +119,7 @@ export function OrderHeader({
       const returnedCount = inventoryParts.length - nonRecoverableIds.size;
       toast.success(
         returnedCount > 0
-          ? `Orden cancelada. Se reintegraron ${returnedCount} ítem(s) al inventario.`
+          ? `Orden cancelada. Se ${returnedCount === 1 ? "reintegró" : "reintegraron"} ${formatCountEs(returnedCount, "ítem", "ítems")} al inventario.`
           : "Orden marcada como Cancelado / No Reparado."
       );
     } catch (err) {
@@ -211,23 +212,23 @@ export function OrderHeader({
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground">
                   <EquipmentCategoryIcon
                     category={order.equipment.category}
                     className="size-3.5 shrink-0 text-primary"
                   />
-                  <span>
+                  <span className="min-w-0 break-anywhere">
                     {order.equipment.brand} {order.equipment.model}
                   </span>
-                  <span className="hidden text-muted-foreground sm:inline">
+                  <span className="hidden shrink-0 text-muted-foreground sm:inline">
                     ({EQUIPMENT_CATEGORY_LABELS[order.equipment.category]})
                   </span>
                 </span>
                 <span aria-hidden="true">·</span>
                 <Link
                   href={`/admin/clientes/${order.client.id}`}
-                  className="font-medium text-primary underline-offset-4 hover:underline"
+                  className="font-medium text-primary underline-offset-4 hover:underline break-anywhere"
                 >
                   {order.client.fullName}
                 </Link>

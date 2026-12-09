@@ -31,6 +31,7 @@ import type {
   PublicServiceDto,
   PublicSiteSettingsDto,
 } from "@/lib/api/types";
+import { resolveServiceHighlights } from "@/lib/admin/hito5-cms-helpers";
 import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/domain/labels";
 import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
 
@@ -47,54 +48,8 @@ const HERO_CAPABILITIES = [
   "Retiro a domicilio",
 ] as const;
 
-const SERVICE_HIGHLIGHTS_BY_SLUG: Record<string, readonly [string, string, string]> = {
-  "mantencion-completa-notebook": [
-    "Limpieza interna de ventiladores y disipadores",
-    "Cambio de pasta térmica de alto rendimiento",
-    "Verificación de temperaturas bajo carga",
-  ],
-  "mantencion-pc-escritorio-gamer": [
-    "Limpieza integral de gabinete, fuente y CPU/GPU",
-    "Renovación de pasta térmica de procesador",
-    "Ordenamiento de cables y prueba térmica",
-  ],
-  "mantencion-consolas-ps5-xbox": [
-    "Limpieza de turbina y ductos de ventilación",
-    "Revisión de pasta térmica o metal líquido",
-    "Reducción de ruido excesivo y apagados",
-  ],
-  "upgrade-ssd-y-ram": [
-    "Instalación de SSD NVMe y memoria RAM",
-    "Validación de compatibilidad de placa",
-    "Migración o instalación limpia del sistema",
-  ],
-  "diagnostico-y-reparacion-hardware": [
-    "Detección de fallas de encendido o pantalla azul",
-    "Revisión de fuente, conectores y componentes",
-    "Informe técnico claro con opciones en CLP",
-  ],
-  "reparacion-perifericos-y-controles": [
-    "Corrección de drift en joysticks",
-    "Cambio de switches en mouse mecánico",
-    "Limpieza y mantención de teclados",
-  ],
-};
-
 function getServiceHighlights(service: PublicServiceDto): string[] {
-  const curated = SERVICE_HIGHLIGHTS_BY_SLUG[service.slug];
-  if (curated) {
-    return [...curated];
-  }
-
-  const parsed = service.shortDescription
-    .replace(/\.$/, "")
-    .split(/,\s*|\s+y\s+|\.\s+/i)
-    .map((part) => part.trim())
-    .filter((part) => part.length >= 6)
-    .slice(0, 3)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1));
-
-  return parsed.length > 0 ? parsed : [service.shortDescription];
+  return resolveServiceHighlights(service);
 }
 
 export function HomeSections({
@@ -142,6 +97,11 @@ export function HomeSections({
     return (featured.length > 0 ? featured : gallery).slice(0, 4);
   }, [gallery]);
 
+  const activeFaqItems = React.useMemo(
+    () => settings.faqItems.filter((faq) => faq.isActive !== false),
+    [settings.faqItems]
+  );
+
   const heroCase = featuredGallery[0] ?? gallery[0] ?? null;
 
   const generalWhatsappUrl = buildWhatsappUrl(
@@ -160,10 +120,10 @@ export function HomeSections({
             </p>
 
             <div className="space-y-4">
-              <h1 className="font-heading text-[2rem] leading-[1.1] font-bold tracking-[-0.025em] text-brand-slate sm:text-4xl lg:text-[2.75rem]">
+              <h1 className="font-heading text-[2rem] leading-[1.1] font-bold tracking-[-0.025em] text-brand-slate sm:text-4xl lg:text-[2.75rem] break-anywhere">
                 {settings.heroTitle}
               </h1>
-              <p className="max-w-[65ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="max-w-[65ch] text-base leading-relaxed text-muted-foreground sm:text-lg break-anywhere">
                 {settings.heroSubtitle}
               </p>
             </div>
@@ -293,14 +253,14 @@ export function HomeSections({
               return (
                 <article
                   key={service.id}
-                  className="flex h-full flex-col rounded-lg border border-slate-200 bg-card p-6 transition-colors duration-150 ease-[var(--ease-out)] hover:border-slate-300"
+                  className="flex h-full min-w-0 flex-col rounded-lg border border-slate-200 bg-card p-6 transition-colors duration-150 ease-[var(--ease-out)] hover:border-slate-300"
                 >
                   <EquipmentCategoryIcon
                     category={service.category}
                     className="size-6 shrink-0 text-primary"
                   />
 
-                  <h3 className="mt-4 font-heading text-lg leading-snug font-semibold tracking-[-0.015em] text-brand-slate">
+                  <h3 className="mt-4 font-heading text-lg leading-snug font-semibold tracking-[-0.015em] text-brand-slate break-anywhere">
                     <Link
                       href={`/servicios/${service.slug}`}
                       className="transition-colors duration-150 hover:text-primary"
@@ -311,14 +271,14 @@ export function HomeSections({
 
                   <ul className="mt-4 flex-1 space-y-2.5 text-sm leading-snug text-muted-foreground">
                     {highlights.map((point) => (
-                      <li key={point} className="flex items-start gap-2.5">
+                      <li key={point} className="flex min-w-0 items-start gap-2.5">
                         <CheckIcon
                           size={15}
                           weight="bold"
                           className="mt-0.5 shrink-0 text-primary/80"
                           aria-hidden="true"
                         />
-                        <span>{point}</span>
+                        <span className="min-w-0 break-anywhere">{point}</span>
                       </li>
                     ))}
                   </ul>
@@ -414,7 +374,7 @@ export function HomeSections({
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl">
+                    <h3 className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl break-anywhere">
                       <Link
                         href={`/galeria/${item.slug}`}
                         className="transition-colors hover:text-primary"
@@ -423,7 +383,7 @@ export function HomeSections({
                       </Link>
                     </h3>
 
-                    <p className="line-clamp-3 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
+                    <p className="line-clamp-3 max-w-[68ch] text-sm leading-relaxed text-muted-foreground break-anywhere">
                       {item.technicalSummary}
                     </p>
 
@@ -469,10 +429,10 @@ export function HomeSections({
                     {String(step.stepNumber).padStart(2, "0")}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="font-heading text-base font-semibold tracking-[-0.01em] text-brand-slate sm:text-lg">
+                    <h3 className="font-heading text-base font-semibold tracking-[-0.01em] text-brand-slate sm:text-lg break-anywhere">
                       {step.title}
                     </h3>
-                    <p className="mt-1.5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground break-anywhere">
                       {step.description}
                     </p>
                   </div>
@@ -492,6 +452,8 @@ export function HomeSections({
             <img
               src="/brand/banner-sp.jpeg"
               alt=""
+              width={1920}
+              height={815}
               className="h-full w-full object-cover object-left opacity-45"
             />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,23,42,0.68)_0%,rgba(15,23,42,0.88)_26%,#0F172A_36%,#0F172A_100%)] lg:bg-[linear-gradient(90deg,rgba(15,23,42,0.52)_0%,rgba(15,23,42,0.84)_24%,#0F172A_36%,#0F172A_100%)]" />
@@ -499,15 +461,15 @@ export function HomeSections({
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-5 md:px-6 lg:py-16">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-              <div className="space-y-4 lg:col-span-7">
+              <div className="min-w-0 space-y-4 lg:col-span-7">
                 <span
                   className="block h-[3px] w-12 bg-[#0F80F7]"
                   aria-hidden="true"
                 />
-                <h3 className="font-heading text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[1.75rem]">
+                <h3 className="font-heading text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[1.75rem] break-anywhere">
                   {settings.aboutTitle}
                 </h3>
-                <p className="max-w-[60ch] text-sm leading-relaxed text-slate-200 sm:text-base">
+                <p className="max-w-[60ch] text-sm leading-relaxed text-slate-200 sm:text-base break-anywhere">
                   {settings.aboutBody}
                 </p>
               </div>
@@ -555,7 +517,7 @@ export function HomeSections({
       </section>
 
       {/* 5. PREGUNTAS FRECUENTES (FAQ en 2 columnas sin caja pesada) */}
-      {settings.faqItems.length > 0 ? (
+      {activeFaqItems.length > 0 ? (
         <section className="border-b border-slate-200 bg-card">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-5 md:px-6 lg:py-20">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
@@ -580,16 +542,16 @@ export function HomeSections({
 
               <div className="border-t border-slate-200 lg:col-span-7">
                 <Accordion>
-                  {settings.faqItems.map((faq, idx) => (
+                  {activeFaqItems.map((faq, idx) => (
                     <AccordionItem
                       key={`${idx}-${faq.question}`}
                       value={`faq-${idx}`}
                       className="border-slate-200"
                     >
-                      <AccordionTrigger className="min-h-12 py-4 text-left text-sm font-semibold text-foreground hover:no-underline hover:text-primary sm:text-base">
+                      <AccordionTrigger className="min-h-12 py-4 text-left text-sm font-semibold text-foreground hover:no-underline hover:text-primary sm:text-base break-anywhere">
                         {faq.question}
                       </AccordionTrigger>
-                      <AccordionContent className="max-w-[65ch] pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                      <AccordionContent className="max-w-[65ch] pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[15px] break-anywhere">
                         {faq.answer}
                       </AccordionContent>
                     </AccordionItem>
@@ -609,7 +571,7 @@ export function HomeSections({
         >
           <div className="rounded-lg border border-slate-800 bg-[#0F172A] p-6 text-slate-50 sm:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-[0.12em] text-[#3898FF] uppercase">
                   <CodeIcon
                     size={14}
@@ -619,13 +581,13 @@ export function HomeSections({
                   Ingeniería &amp; Desarrollo Web
                 </span>
 
-                <h2 className="font-heading text-2xl leading-snug font-bold tracking-[-0.015em] text-slate-50 sm:text-[1.75rem]">
+                <h2 className="font-heading text-2xl leading-snug font-bold tracking-[-0.015em] text-slate-50 sm:text-[1.75rem] break-anywhere">
                   {settings.portfolioTitle ||
                     "Ingeniería de Software y Desarrollo Web"}
                 </h2>
 
                 {settings.portfolioDescription ? (
-                  <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300 sm:text-base">
+                  <p className="max-w-[65ch] text-sm leading-relaxed text-slate-300 sm:text-base break-anywhere">
                     {settings.portfolioDescription}
                   </p>
                 ) : null}

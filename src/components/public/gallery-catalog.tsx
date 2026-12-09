@@ -116,8 +116,16 @@ export function GalleryCatalog({ initialCases }: GalleryCatalogProps) {
       {filteredCases.length === 0 ? (
         <EmptyState
           icon={<CameraIcon size={22} aria-hidden="true" />}
-          title="No hay casos publicados en esta categoría"
-          description="Prueba seleccionando otra categoría o solicita una revisión para tu equipo."
+          title={
+            cases.length === 0
+              ? "Aún no hay casos publicados en la galería"
+              : "No hay casos publicados en esta categoría"
+          }
+          description={
+            cases.length === 0
+              ? "Pronto publicaremos nuevos trabajos Antes y Después aprobados y anonimizados del taller."
+              : "Prueba seleccionando otra categoría o solicita una revisión para tu equipo."
+          }
           action={
             selectedCategory !== "ALL" ? (
               <Button
@@ -134,7 +142,7 @@ export function GalleryCatalog({ initialCases }: GalleryCatalogProps) {
           {filteredCases.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-sm)]"
+              className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-sm)]"
             >
               <BeforeAfterSlider
                 beforeUrl={item.coverBeforePhoto.secureUrl}
@@ -160,7 +168,7 @@ export function GalleryCatalog({ initialCases }: GalleryCatalogProps) {
                   ) : null}
                 </div>
 
-                <h2 className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl">
+                <h2 className="font-heading text-lg leading-snug font-semibold text-foreground sm:text-xl break-anywhere">
                   <Link
                     href={`/galeria/${item.slug}`}
                     className="transition-colors hover:text-primary"
@@ -169,7 +177,7 @@ export function GalleryCatalog({ initialCases }: GalleryCatalogProps) {
                   </Link>
                 </h2>
 
-                <p className="line-clamp-3 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
+                <p className="line-clamp-3 max-w-[68ch] text-sm leading-relaxed text-muted-foreground break-anywhere">
                   {item.technicalSummary}
                 </p>
 

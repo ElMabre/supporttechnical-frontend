@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
 import { EquipmentCategoryIcon } from "@/components/shared/domain-icons";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListPagination } from "@/components/shared/list-pagination";
 import {
   DeliveryModeBadge,
   ReviewRequestStatusBadge,
@@ -54,6 +55,7 @@ import {
   validateConvertRequestInput,
   type ConvertRequestFormErrors,
 } from "@/lib/admin/hito4a-helpers";
+import { paginateItems } from "@/lib/admin/hito5-cms-helpers";
 import { getFirstInvalidFieldId } from "@/lib/auth/admin-session-core";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
@@ -1293,6 +1295,7 @@ export function ReviewRequestsManager() {
     DISCARDED: 0,
   });
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
+  const [page, setPage] = React.useState(1);
   const [detailTargetId, setDetailTargetId] = React.useState<string | null>(null);
   const [notesTarget, setNotesTarget] = React.useState<ReviewRequest | null>(null);
   const [convertTarget, setConvertTarget] = React.useState<ReviewRequest | null>(null);
@@ -1515,7 +1518,7 @@ export function ReviewRequestsManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {requests.map((req) => {
+                {paginateItems(requests, page, 20).items.map((req) => {
                   const isFocused = focusId === req.id;
                   const isConverted =
                     req.status === "CONVERTED" || Boolean(req.convertedOrderId);
@@ -1542,14 +1545,17 @@ export function ReviewRequestsManager() {
                         isFocused && "bg-primary/5 ring-1 ring-inset ring-primary/30"
                       )}
                     >
-                      <td className="px-4 py-3 align-top">
-                        <p className="font-semibold text-foreground">
+                      <td className="max-w-[220px] px-4 py-3 align-top">
+                        <p className="font-semibold text-foreground break-anywhere">
                           {req.clientName}
                         </p>
                         <p className="font-mono text-xs text-muted-foreground tabular-clp">
                           {req.clientPhone}
                         </p>
-                        <p className="max-w-[200px] truncate text-xs text-muted-foreground">
+                        <p
+                          title={req.clientEmail}
+                          className="max-w-[200px] truncate text-xs text-muted-foreground"
+                        >
                           {req.clientEmail}
                         </p>
                       </td>
@@ -1734,7 +1740,7 @@ export function ReviewRequestsManager() {
 
           {/* MÓVIL (< 768px): Tarjetas operativas clickeables sin scroll horizontal */}
           <ul className="divide-y divide-border md:hidden">
-            {requests.map((req) => {
+            {paginateItems(requests, page, 20).items.map((req) => {
               const isFocused = focusId === req.id;
               const isConverted =
                 req.status === "CONVERTED" || Boolean(req.convertedOrderId);
@@ -1761,9 +1767,12 @@ export function ReviewRequestsManager() {
                     isFocused && "bg-primary/5 ring-1 ring-inset ring-primary/30"
                   )}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p
+                        title={req.clientName}
+                        className="truncate text-sm font-semibold text-foreground"
+                      >
                         {req.clientName}
                       </p>
                       <p className="font-mono text-xs text-muted-foreground tabular-clp">
@@ -1935,6 +1944,22 @@ export function ReviewRequestsManager() {
               );
             })}
           </ul>
+
+          {(() => {
+            const paged = paginateItems(requests, page, 20);
+            return (
+              <ListPagination
+                currentPage={paged.currentPage}
+                totalPages={paged.totalPages}
+                startIndex={paged.startIndex}
+                endIndex={paged.endIndex}
+                total={paged.total}
+                singularLabel="solicitud"
+                pluralLabel="solicitudes"
+                onPageChange={setPage}
+              />
+            );
+          })()}
         </section>
       )}
 

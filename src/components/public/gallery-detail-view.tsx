@@ -143,14 +143,14 @@ export function GalleryDetailView({
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="font-medium text-foreground">
+          <li className="min-w-0 font-medium text-foreground break-anywhere">
             {galleryCase.publicTitle}
           </li>
         </ol>
       </nav>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <header className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground whitespace-nowrap">
@@ -174,7 +174,7 @@ export function GalleryDetailView({
               </span>
             </div>
 
-            <h1 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-brand-slate sm:text-4xl">
+            <h1 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-brand-slate sm:text-4xl break-anywhere">
               {galleryCase.publicTitle}
             </h1>
           </header>
@@ -194,7 +194,7 @@ export function GalleryDetailView({
             <h2 className="font-heading text-lg font-semibold text-foreground sm:text-xl">
               Resumen técnico del trabajo
             </h2>
-            <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base break-anywhere">
               {galleryCase.technicalSummary}
             </p>
           </section>
@@ -241,7 +241,7 @@ export function GalleryDetailView({
                           />
                         </div>
                         {photo.caption ? (
-                          <figcaption className="px-3.5 py-2.5 text-xs text-muted-foreground">
+                          <figcaption className="px-3.5 py-2.5 text-xs text-muted-foreground break-anywhere">
                             {photo.caption}
                           </figcaption>
                         ) : null}
@@ -279,7 +279,7 @@ export function GalleryDetailView({
                           />
                         </div>
                         {photo.caption ? (
-                          <figcaption className="px-3.5 py-2.5 text-xs text-muted-foreground">
+                          <figcaption className="px-3.5 py-2.5 text-xs text-muted-foreground break-anywhere">
                             {photo.caption}
                           </figcaption>
                         ) : null}

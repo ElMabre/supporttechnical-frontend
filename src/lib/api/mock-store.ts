@@ -269,6 +269,7 @@ function toPublicService(service: AdminServiceDto): PublicServiceDto {
     category: service.category,
     shortDescription: service.shortDescription,
     fullDescription: service.fullDescription,
+    highlights: service.highlights ? [...service.highlights] : undefined,
     showPublicPrice: service.showPublicPrice,
     publicPriceClp: service.showPublicPrice ? service.referencePriceClp : null,
     imageUrl: service.imageUrl,
@@ -620,10 +621,20 @@ export const mockApi = {
       async create(payload: CreateServicePayload): Promise<AdminServiceDto> {
         const db = readDb();
         const now = nowIso();
-        const slug = payload.slug?.trim() || slugify(payload.name);
+        const slug = slugify(payload.slug?.trim() || payload.name);
+        if (!slug) {
+          throw new ApiError(400, "El slug del servicio es obligatorio.");
+        }
         if (db.services.some((s) => s.slug === slug)) {
           throw new ApiError(409, `Ya existe un servicio con el slug "${slug}".`);
         }
+
+        const sanitizedHighlights = Array.isArray(payload.highlights)
+          ? payload.highlights
+              .map((item) => item.trim())
+              .filter((item) => item.length > 0)
+              .slice(0, 6)
+          : undefined;
 
         const created: AdminServiceDto = {
           id: nextId("srv"),
@@ -632,9 +643,13 @@ export const mockApi = {
           category: payload.category,
           shortDescription: payload.shortDescription.trim(),
           fullDescription: payload.fullDescription?.trim() || null,
+          highlights:
+            sanitizedHighlights && sanitizedHighlights.length > 0
+              ? sanitizedHighlights
+              : undefined,
           referencePriceClp: Math.max(0, Math.trunc(payload.referencePriceClp)),
           showPublicPrice: payload.showPublicPrice ?? false,
-          imageUrl: payload.imageUrl ?? null,
+          imageUrl: payload.imageUrl?.trim() || null,
           imagePublicId: null,
           displayOrder: payload.displayOrder ?? db.services.length + 1,
           isActive: payload.isActive ?? true,
@@ -656,16 +671,46 @@ export const mockApi = {
         if (!service) {
           throw new ApiError(404, "Servicio no encontrado.");
         }
+        const nextSlug =
+          payload.slug !== undefined ? slugify(payload.slug) : service.slug;
+        if (!nextSlug) {
+          throw new ApiError(400, "El slug del servicio es obligatorio.");
+        }
         if (
-          payload.slug &&
-          payload.slug !== service.slug &&
-          db.services.some((s) => s.slug === payload.slug)
+          nextSlug !== service.slug &&
+          db.services.some((s) => s.id !== id && s.slug === nextSlug)
         ) {
           throw new ApiError(409, "Ese slug ya está siendo utilizado.");
         }
 
+        const nextHighlights =
+          payload.highlights !== undefined
+            ? payload.highlights
+                .map((item) => item.trim())
+                .filter((item) => item.length > 0)
+                .slice(0, 6)
+            : service.highlights;
+
         Object.assign(service, {
           ...payload,
+          slug: nextSlug,
+          name: payload.name !== undefined ? payload.name.trim() : service.name,
+          shortDescription:
+            payload.shortDescription !== undefined
+              ? payload.shortDescription.trim()
+              : service.shortDescription,
+          fullDescription:
+            payload.fullDescription !== undefined
+              ? payload.fullDescription?.trim() || null
+              : service.fullDescription,
+          highlights:
+            nextHighlights && nextHighlights.length > 0
+              ? nextHighlights
+              : undefined,
+          imageUrl:
+            payload.imageUrl !== undefined
+              ? payload.imageUrl?.trim() || null
+              : service.imageUrl,
           referencePriceClp:
             payload.referencePriceClp !== undefined
               ? Math.max(0, Math.trunc(payload.referencePriceClp))

@@ -762,7 +762,7 @@ function ReviewRequestFormInner({
                 variant="cta"
                 size="lg"
                 disabled={isSubmitting}
-                className="min-h-12 w-full sm:w-auto"
+                className="min-h-12 w-full sm:w-auto sm:min-w-[236px]"
               >
                 {isSubmitting
                   ? "Enviando solicitud..."

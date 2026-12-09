@@ -92,7 +92,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                 className={cn(
                   "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-150 ease-[var(--ease-out)]",
                   active
-                    ? "bg-primary/10 font-semibold text-primary"
+                    ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >

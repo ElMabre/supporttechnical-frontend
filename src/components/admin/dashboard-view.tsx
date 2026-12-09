@@ -37,7 +37,7 @@ export function DashboardSkeleton() {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 w-full rounded-lg" />
+          <Skeleton key={index} className="h-36 w-full rounded-lg" />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">

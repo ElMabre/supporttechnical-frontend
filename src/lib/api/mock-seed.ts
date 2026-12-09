@@ -85,26 +85,31 @@ export function createInitialMockDatabase(): MockDatabaseState {
           question: "¿Cuánto demora una mantención completa de notebook o PC?",
           answer:
             "La mayoría de las mantenciones preventivas con cambio de pasta térmica se entregan entre 24 y 48 horas hábiles. Si se requiere un repuesto bajo pedido, te indicamos el plazo exacto antes de aprobar.",
+          isActive: true,
         },
         {
           question: "¿Por qué los servicios no muestran un precio fijo en la web?",
           answer:
             "Cada equipo varía en arquitectura, estado térmico y repuestos necesarios. Preferimos entregarte una cotización precisa por WhatsApp o tras la solicitud de revisión, sin cobros sorpresa.",
+          isActive: true,
         },
         {
           question: "¿Cómo funciona el retiro y entrega a domicilio?",
           answer:
             "Coordinamos un bloque horario en tu comuna dentro de Santiago. El traslado tiene un cargo transparente que se informa antes de confirmar la orden y tu dirección nunca se publica.",
+          isActive: true,
         },
         {
           question: "¿Mis archivos y privacidad están protegidos?",
           answer:
             "Sí. No accedemos a tus documentos personales y ninguna fotografía de tu equipo es pública sin anonimización y aprobación manual del administrador.",
+          isActive: true,
         },
         {
           question: "¿Los trabajos incluyen garantía?",
           answer:
             "Todos los servicios técnicos incluyen garantía en días desde la entrega sobre la intervención realizada y los repuestos suministrados por el taller.",
+          isActive: true,
         },
       ],
       portfolioSectionEnabled: true,
@@ -125,6 +130,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Limpieza interna de ventiladores y disipadores, cambio de pasta térmica de alto rendimiento y verificación de temperaturas bajo carga.",
         fullDescription:
           "Ideal para notebooks que se calientan, suenan fuerte o bajan su rendimiento por thermal throttling. Incluye desmontaje completo, limpieza ultrasónica de disipadores, remoción de pasta reseca, aplicación de pasta térmica certificada, revisión de pads térmicos y pruebas de estabilidad.",
+        highlights: [
+          "Limpieza interna de ventiladores y disipadores",
+          "Cambio de pasta térmica de alto rendimiento",
+          "Verificación de temperaturas bajo carga",
+        ],
         referencePriceClp: 28000,
         showPublicPrice: false,
         imageUrl: "/mock-media/after-notebook.svg",
@@ -144,6 +154,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Limpieza integral de gabinete, fuente, CPU/GPU, renovación de pasta térmica y ordenamiento profesional de cables.",
         fullDescription:
           "Restauramos el flujo de aire original de tu PC de escritorio o estación de trabajo. Desmontamos ventiladores, filtros y refrigeración, renovamos pasta térmica de procesador, ordenamos el cableado interno y validamos temperaturas en carga sostenida.",
+        highlights: [
+          "Limpieza integral de gabinete, fuente y CPU/GPU",
+          "Renovación de pasta térmica de procesador",
+          "Ordenamiento de cables y prueba térmica",
+        ],
         referencePriceClp: 35000,
         showPublicPrice: false,
         imageUrl: "/mock-media/after-pc.svg",
@@ -163,6 +178,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Limpieza de turbina, despeje de ductos y revisión de pasta térmica o metal líquido para eliminar ruido excesivo y apagados.",
         fullDescription:
           "Servicio especializado para consolas con ventilador acelerado o mensajes de sobrecalentamiento. Limpiamos a fondo disipadores, fuente interna y sistema de refrigeración, revisando pasta térmica o redistribución de metal líquido en PS5.",
+        highlights: [
+          "Limpieza de turbina y ductos de ventilación",
+          "Revisión de pasta térmica o metal líquido",
+          "Reducción de ruido excesivo y apagados",
+        ],
         referencePriceClp: 38000,
         showPublicPrice: false,
         imageUrl: "/mock-media/after-console.svg",
@@ -182,6 +202,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Instalación de almacenamiento SSD/NVMe y ampliación de memoria RAM con migración limpia de sistema operativo.",
         fullDescription:
           "Acelera tu notebook o PC sin perder tu información. Verificamos compatibilidad exacta de placa y bus, instalamos SSD/RAM y realizamos clonación o instalación limpia de Windows/Linux con drivers oficiales.",
+        highlights: [
+          "Instalación de SSD NVMe y memoria RAM",
+          "Validación de compatibilidad de placa",
+          "Migración o instalación limpia del sistema",
+        ],
         referencePriceClp: 22000,
         showPublicPrice: false,
         imageUrl: null,
@@ -201,6 +226,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Detección precisa de fallas de encendido, pantalla azul, fuentes de poder, conectores y reemplazo de componentes.",
         fullDescription:
           "Evaluamos tu equipo componente por componente para encontrar la causa raíz de fallas intermitentes, pantallas negras o reinicios inesperados. Entregamos informe técnico claro y opciones de reparación.",
+        highlights: [
+          "Detección de fallas de encendido o pantalla azul",
+          "Revisión de fuente, conectores y componentes",
+          "Informe técnico claro con opciones en CLP",
+        ],
         referencePriceClp: 15000,
         showPublicPrice: false,
         imageUrl: null,
@@ -220,6 +250,11 @@ export function createInitialMockDatabase(): MockDatabaseState {
           "Corrección de drift en joysticks, cambio de switches de mouse mecánico y limpieza de teclados.",
         fullDescription:
           "Reemplazamos módulos analógicos con drift en controles DualSense/Xbox, micro-switches con doble clic en mouse gamer y mantención de conectores USB.",
+        highlights: [
+          "Corrección de drift en joysticks",
+          "Cambio de switches en mouse mecánico",
+          "Limpieza y mantención de teclados",
+        ],
         referencePriceClp: 20000,
         showPublicPrice: false,
         imageUrl: null,

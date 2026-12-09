@@ -60,6 +60,7 @@ export interface ProcessStepItem {
 export interface FaqItem {
   question: string;
   answer: string;
+  isActive?: boolean;
 }
 
 export interface SiteSettings {
@@ -97,6 +98,7 @@ export interface AdminServiceDto {
   category: EquipmentCategory;
   shortDescription: string;
   fullDescription: string | null;
+  highlights?: string[];
   referencePriceClp: number;
   showPublicPrice: boolean;
   imageUrl: string | null;
@@ -119,6 +121,7 @@ export interface PublicServiceDto {
   category: EquipmentCategory;
   shortDescription: string;
   fullDescription: string | null;
+  highlights?: string[];
   showPublicPrice: boolean;
   publicPriceClp: number | null;
   imageUrl: string | null;
@@ -400,6 +403,7 @@ export interface CreateServicePayload {
   category: EquipmentCategory;
   shortDescription: string;
   fullDescription?: string | null;
+  highlights?: string[];
   referencePriceClp: number;
   showPublicPrice?: boolean;
   imageUrl?: string | null;

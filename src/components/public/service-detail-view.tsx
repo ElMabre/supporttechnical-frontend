@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
 import type { PublicServiceDto, PublicSiteSettingsDto } from "@/lib/api/types";
+import { resolveServiceHighlights } from "@/lib/admin/hito5-cms-helpers";
 import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/domain/labels";
 import {
   buildServiceWhatsappMessage,
@@ -118,6 +119,7 @@ export function ServiceDetailView({
   }
 
   const service = resolved.item;
+  const serviceHighlights = resolveServiceHighlights(service);
 
   const serviceWhatsappUrl = buildWhatsappUrl(
     settings.whatsappNumber,
@@ -145,12 +147,14 @@ export function ServiceDetailView({
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="font-medium text-foreground">{service.name}</li>
+          <li className="min-w-0 font-medium text-foreground break-anywhere">
+            {service.name}
+          </li>
         </ol>
       </nav>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <div className="space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground whitespace-nowrap">
               <EquipmentCategoryIcon
@@ -160,11 +164,11 @@ export function ServiceDetailView({
               {EQUIPMENT_CATEGORY_LABELS[service.category]}
             </span>
 
-            <h1 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-brand-slate sm:text-4xl">
+            <h1 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-brand-slate sm:text-4xl break-anywhere">
               {service.name}
             </h1>
 
-            <p className="max-w-[68ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="max-w-[68ch] text-base leading-relaxed text-muted-foreground sm:text-lg break-anywhere">
               {service.shortDescription}
             </p>
           </div>
@@ -187,15 +191,39 @@ export function ServiceDetailView({
               <h2 className="font-heading text-lg font-semibold text-foreground sm:text-xl">
                 Detalle del procedimiento técnico
               </h2>
-              <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base break-anywhere">
                 {service.fullDescription}
               </p>
             </section>
           ) : null}
 
+          {serviceHighlights.length > 0 ? (
+            <section className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
+              <h2 className="font-heading text-lg font-semibold text-foreground sm:text-xl">
+                Qué incluye este servicio
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {serviceHighlights.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-2.5 text-sm text-foreground sm:text-[15px]"
+                  >
+                    <CheckCircleIcon
+                      size={18}
+                      weight="fill"
+                      className="mt-0.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 break-anywhere">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <section className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
             <h2 className="font-heading text-lg font-semibold text-foreground sm:text-xl">
-              Qué incluye tu atención en SupportTechnical
+              Estándar de atención SupportTechnical
             </h2>
             <ul className="mt-4 space-y-3">
               {SERVICE_STANDARDS.map((item) => (

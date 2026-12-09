@@ -1,5 +1,7 @@
+import * as React from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { BreakUiToggle } from "@/components/dev/break-ui-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -56,6 +58,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans antialiased">
         {children}
         <Toaster position="bottom-right" richColors closeButton />
+        {process.env.NODE_ENV === "development" ? (
+          <React.Suspense fallback={null}>
+            <BreakUiToggle />
+          </React.Suspense>
+        ) : null}
       </body>
     </html>
   );
