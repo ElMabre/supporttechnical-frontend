@@ -6,6 +6,8 @@ import {
 } from "@/components/admin/admin-shell";
 import { AdminSessionProvider } from "@/lib/auth/admin-session";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: {
     default: "Panel Administrador · SupportTechnical",

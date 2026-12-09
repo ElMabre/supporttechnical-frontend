@@ -126,6 +126,9 @@ function readDb(): MockDatabaseState {
           parsed.siteSettings.locationLabel =
             "Santiago, Región Metropolitana (Presencial y retiro a domicilio)";
         }
+        if (parsed.adminUser?.name === "Diego Morales") {
+          parsed.adminUser.name = "Matías Guzmán";
+        }
         memoryDb = parsed;
         return memoryDb;
       }
@@ -555,8 +558,16 @@ export const mockApi = {
         const nonCancelledOrders = db.orders.filter(
           (o) => !o.archivedAt && o.status !== "CANCELLED"
         );
+        const currentMonthBilledClp = nonCancelledOrders.reduce(
+          (acc, o) => acc + o.totalChargedClp,
+          0
+        );
         const currentMonthRevenueClp = nonCancelledOrders.reduce(
           (acc, o) => acc + o.depositPaidClp,
+          0
+        );
+        const currentMonthPendingClp = nonCancelledOrders.reduce(
+          (acc, o) => acc + o.balanceDueClp,
           0
         );
         const currentMonthNetProfitClp = nonCancelledOrders.reduce(
@@ -569,7 +580,9 @@ export const mockApi = {
           activeOrdersCount: activeOrders.length,
           activeOrdersByStatus,
           readyForPickupCount,
+          currentMonthBilledClp,
           currentMonthRevenueClp,
+          currentMonthPendingClp,
           currentMonthNetProfitClp,
           recentReviewRequests: newRequests.slice(0, 5),
           priorityActiveOrders: activeOrders

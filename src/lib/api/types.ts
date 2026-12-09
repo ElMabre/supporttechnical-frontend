@@ -338,7 +338,9 @@ export interface DashboardSummaryDto {
   activeOrdersCount: number;
   activeOrdersByStatus: Partial<Record<OrderStatus, number>>;
   readyForPickupCount: number;
+  currentMonthBilledClp?: number;
   currentMonthRevenueClp: number;
+  currentMonthPendingClp?: number;
   currentMonthNetProfitClp: number;
   recentReviewRequests: ReviewRequest[];
   priorityActiveOrders: ServiceOrderSummaryDto[];

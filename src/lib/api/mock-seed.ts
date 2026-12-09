@@ -9,7 +9,7 @@ export function createInitialMockDatabase(): MockDatabaseState {
     adminUser: {
       id: "admin-1",
       email: "admin@supporttechnical.cl",
-      name: "Diego Morales",
+      name: "Matías Guzmán",
       createdAt: "2026-01-10T12:00:00.000Z",
       updatedAt: "2026-11-01T12:00:00.000Z",
     },

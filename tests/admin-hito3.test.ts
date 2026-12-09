@@ -246,3 +246,31 @@ test("getFirstInvalidFieldId retorna el primer campo inválido según orden visu
     null
   );
 });
+
+test("dashboard.getSummary mantiene coherencia financiera CLP y suma exacta de estados activos", async () => {
+  resetMockStore();
+  const [summary, me] = await Promise.all([
+    apiClient.admin.dashboard.getSummary(),
+    apiClient.auth.me(),
+  ]);
+
+  assert.equal(me.name, "Matías Guzmán");
+
+  // Facturado = Cobrado + Por cobrar, y Ganancia neta <= Facturado
+  assert.equal(typeof summary.currentMonthBilledClp, "number");
+  assert.equal(typeof summary.currentMonthPendingClp, "number");
+  assert.equal(
+    summary.currentMonthBilledClp,
+    summary.currentMonthRevenueClp + (summary.currentMonthPendingClp ?? 0)
+  );
+  assert.ok(summary.currentMonthNetProfitClp <= (summary.currentMonthBilledClp ?? 0));
+
+  // El desglose de estados activos suma exactamente activeOrdersCount (incluyendo READY_FOR_PICKUP)
+  const breakdown = buildActiveOrdersBreakdown(summary.activeOrdersByStatus);
+  const breakdownTotal = breakdown.reduce((acc, item) => acc + item.count, 0);
+  assert.equal(breakdownTotal, summary.activeOrdersCount);
+  assert.ok(breakdown.some((item) => item.status === "READY_FOR_PICKUP"));
+  // Singular para conteo 1
+  const readyItem = breakdown.find((item) => item.status === "READY_FOR_PICKUP");
+  assert.equal(readyItem?.label, "Lista para retiro");
+});

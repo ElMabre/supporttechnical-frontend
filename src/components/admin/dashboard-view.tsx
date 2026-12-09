@@ -93,7 +93,12 @@ export function DashboardView() {
 
   const activeBreakdown = buildActiveOrdersBreakdown(
     summary.activeOrdersByStatus
-  ).slice(0, 3);
+  );
+  const billedClp =
+    summary.currentMonthBilledClp ?? summary.currentMonthRevenueClp;
+  const pendingClp =
+    summary.currentMonthPendingClp ??
+    Math.max(0, billedClp - summary.currentMonthRevenueClp);
 
   return (
     <div className="space-y-4">
@@ -173,7 +178,7 @@ export function DashboardView() {
               <p className="font-heading text-2xl leading-none font-bold tracking-tight text-foreground tabular-clp sm:text-[1.75rem]">
                 {summary.activeOrdersCount}
               </p>
-              <p className="mt-1.5 truncate text-[11px] text-muted-foreground tabular-clp">
+              <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground tabular-clp">
                 {activeBreakdown.length > 0
                   ? activeBreakdown
                       .map((item) => `${item.count} ${item.label}`)
@@ -236,7 +241,7 @@ export function DashboardView() {
             </div>
           </Link>
 
-          {/* KPI 4: Mes actual (Ingresos y Ganancia Neta CLP) */}
+          {/* KPI 4: Mes actual (Facturado, Ganancia Neta, Cobrado y Por cobrar CLP) */}
           <div className="flex min-w-0 flex-col justify-between rounded-lg border border-border bg-card p-3.5 shadow-[var(--shadow-xs)] sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs font-medium text-muted-foreground">
@@ -249,21 +254,47 @@ export function DashboardView() {
               />
             </div>
 
-            <div className="mt-2.5 min-w-0">
+            <div className="mt-2 min-w-0">
               <p className="text-[11px] font-medium text-muted-foreground">
-                Ganancia neta estimada
+                Facturado del mes
               </p>
-              <p className="truncate font-mono text-lg leading-tight font-bold text-success tabular-clp sm:text-xl">
-                <ClpAmount amount={summary.currentMonthNetProfitClp} />
+              <p className="truncate font-mono text-lg leading-tight font-bold text-foreground tabular-clp sm:text-xl">
+                <ClpAmount amount={billedClp} />
               </p>
-              <div className="mt-1 flex items-center justify-between gap-2 border-t border-border/70 pt-1 text-[11px]">
-                <span className="truncate text-muted-foreground">
-                  Ingresos cobrados
-                </span>
-                <ClpAmount
-                  amount={summary.currentMonthRevenueClp}
-                  className="shrink-0 font-semibold text-foreground"
-                />
+              <div className="mt-1.5 space-y-0.5 border-t border-border/70 pt-1.5 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-muted-foreground">
+                    Ganancia neta est.
+                  </span>
+                  <ClpAmount
+                    amount={summary.currentMonthNetProfitClp}
+                    className={cn(
+                      "shrink-0 font-semibold",
+                      summary.currentMonthNetProfitClp < 0
+                        ? "text-destructive"
+                        : "text-success"
+                    )}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-muted-foreground">Cobrado</span>
+                  <ClpAmount
+                    amount={summary.currentMonthRevenueClp}
+                    className="shrink-0 font-medium text-foreground"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-muted-foreground">
+                    Por cobrar
+                  </span>
+                  <ClpAmount
+                    amount={pendingClp}
+                    className={cn(
+                      "shrink-0 font-medium",
+                      pendingClp > 0 ? "text-warning" : "text-success"
+                    )}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -486,7 +517,8 @@ export function DashboardView() {
                             </div>
                             {order.balanceDueClp > 0 ? (
                               <span className="font-mono text-[11px] text-warning tabular-clp">
-                                Saldo <ClpAmount amount={order.balanceDueClp} />
+                                Por cobrar:{" "}
+                                <ClpAmount amount={order.balanceDueClp} />
                               </span>
                             ) : (
                               <span className="font-mono text-[11px] text-success">
@@ -535,7 +567,8 @@ export function DashboardView() {
                           </span>
                           {order.balanceDueClp > 0 ? (
                             <span className="font-mono text-[11px] text-warning tabular-clp">
-                              (Saldo <ClpAmount amount={order.balanceDueClp} />)
+                              Por cobrar:{" "}
+                              <ClpAmount amount={order.balanceDueClp} />
                             </span>
                           ) : null}
                         </div>

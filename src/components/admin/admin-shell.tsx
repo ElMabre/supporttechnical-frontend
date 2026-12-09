@@ -518,7 +518,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   enterKeyHint="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Buscar ST-2026-0001, cliente o equipo..."
+                  placeholder="Buscar orden, cliente o equipo..."
                   aria-label="Buscar por código de orden, cliente o equipo"
                   className="h-9 w-64 border-border-strong bg-background pl-8 text-xs lg:w-72"
                 />
@@ -730,20 +730,34 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const emptyHydrationSubscribe = () => () => {};
+
+function useIsHydrated(): boolean {
+  return React.useSyncExternalStore(
+    emptyHydrationSubscribe,
+    () => true,
+    () => false
+  );
+}
+
 export function AdminShellGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { status } = useAdminSession();
+  const isHydrated = useIsHydrated();
 
-  const decision = resolveAdminRouteDecision(pathname, status);
+  // Garantiza que SSR y el primer render del cliente produzcan exactamente el mismo árbol DOM.
+  const effectiveStatus = isHydrated ? status : "loading";
+  const decision = resolveAdminRouteDecision(pathname, effectiveStatus);
 
   React.useEffect(() => {
+    if (!isHydrated) return;
     if (decision === "redirect-to-login") {
       router.replace("/admin/login");
     } else if (decision === "redirect-to-dashboard") {
       router.replace("/admin");
     }
-  }, [decision, router]);
+  }, [isHydrated, decision, router]);
 
   if (decision === "render-login") {
     return <>{children}</>;

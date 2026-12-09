@@ -101,14 +101,27 @@ export function buildAdminSearchHref(query: string): string {
 
 const ACTIVE_BREAKDOWN_ORDER: readonly {
   status: OrderStatus;
-  label: string;
+  singular: string;
+  plural: string;
 }[] = [
-  { status: "RECEIVED", label: "Recibidas" },
-  { status: "DIAGNOSING", label: "Diagnóstico" },
-  { status: "IN_PROGRESS", label: "En Proceso" },
-  { status: "AWAITING_APPROVAL", label: "Esp. Aprobación" },
-  { status: "AWAITING_PART", label: "Esp. Repuesto" },
-  { status: "READY_FOR_PICKUP", label: "Listas retiro" },
+  { status: "RECEIVED", singular: "Recibida", plural: "Recibidas" },
+  { status: "DIAGNOSING", singular: "Diagnóstico", plural: "Diagnóstico" },
+  { status: "IN_PROGRESS", singular: "En Proceso", plural: "En Proceso" },
+  {
+    status: "AWAITING_APPROVAL",
+    singular: "Esp. Aprobación",
+    plural: "Esp. Aprobación",
+  },
+  {
+    status: "AWAITING_PART",
+    singular: "Esp. Repuesto",
+    plural: "Esp. Repuesto",
+  },
+  {
+    status: "READY_FOR_PICKUP",
+    singular: "Lista para retiro",
+    plural: "Listas para retiro",
+  },
 ];
 
 export interface ActiveStatusBreakdownItem {
@@ -120,9 +133,12 @@ export interface ActiveStatusBreakdownItem {
 export function buildActiveOrdersBreakdown(
   byStatus: Partial<Record<OrderStatus, number>>
 ): ActiveStatusBreakdownItem[] {
-  return ACTIVE_BREAKDOWN_ORDER.map((entry) => ({
-    status: entry.status,
-    label: entry.label,
-    count: byStatus[entry.status] ?? 0,
-  })).filter((entry) => entry.count > 0);
+  return ACTIVE_BREAKDOWN_ORDER.map((entry) => {
+    const count = byStatus[entry.status] ?? 0;
+    return {
+      status: entry.status,
+      label: count === 1 ? entry.singular : entry.plural,
+      count,
+    };
+  }).filter((entry) => entry.count > 0);
 }
