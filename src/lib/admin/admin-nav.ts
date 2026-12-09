@@ -86,8 +86,10 @@ export function resolveAdminPageTitle(pathname: string): string {
   if (normalizedPath === "/admin") return "Dashboard";
   if (normalizedPath === "/admin/solicitudes") return "Solicitudes";
   if (normalizedPath === "/admin/ordenes") return "Órdenes de Servicio";
+  if (normalizedPath === "/admin/ordenes/nueva") return "Nueva Orden";
   if (normalizedPath.startsWith("/admin/ordenes/")) return "Detalle de Orden";
-  if (normalizedPath.startsWith("/admin/clientes")) return "Clientes y Equipos";
+  if (normalizedPath === "/admin/clientes") return "Clientes y Equipos";
+  if (normalizedPath.startsWith("/admin/clientes/")) return "Detalle de Cliente";
   if (normalizedPath.startsWith("/admin/inventario")) return "Inventario";
   if (normalizedPath.startsWith("/admin/cms")) return "CMS Sitio Público";
   return "Panel Administrador";

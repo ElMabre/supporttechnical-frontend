@@ -449,7 +449,7 @@ export function DashboardView() {
                     variant="default"
                     size="sm"
                     nativeButton={false}
-                    render={<Link href="/admin/ordenes?nueva=1" />}
+                    render={<Link href="/admin/ordenes/nueva" />}
                   >
                     + Nueva Orden
                   </Button>

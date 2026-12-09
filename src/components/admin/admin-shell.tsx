@@ -529,7 +529,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 size="default"
                 className="min-h-11 shrink-0 px-3 text-xs font-semibold sm:min-h-9 sm:text-sm"
                 nativeButton={false}
-                render={<Link href="/admin/ordenes?nueva=1" />}
+                render={<Link href="/admin/ordenes/nueva" />}
               >
                 <PlusIcon size={15} weight="bold" aria-hidden="true" />
                 <span className="hidden sm:inline">Nueva Orden</span>

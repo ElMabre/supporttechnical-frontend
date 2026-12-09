@@ -867,9 +867,14 @@ export const mockApi = {
         return clone(
           db.clients.filter((c) => {
             if (!q) return true;
-            return `${c.fullName} ${c.phone} ${c.email ?? ""}`
-              .toLowerCase()
-              .includes(q);
+            const clientHaystack = `${c.fullName} ${c.phone} ${c.email ?? ""}`.toLowerCase();
+            if (clientHaystack.includes(q)) return true;
+            const eqHaystack = db.equipments
+              .filter((e) => e.clientId === c.id)
+              .map((e) => `${e.brand} ${e.model} ${e.serialNumber ?? ""}`)
+              .join(" ")
+              .toLowerCase();
+            return eqHaystack.includes(q);
           })
         );
       },
@@ -1053,6 +1058,18 @@ export const mockApi = {
         const previousStatus = order.status;
         const { nonRecoverablePartIds = [], ...rest } = payload;
 
+        if (
+          previousStatus === "CANCELLED" &&
+          rest.status !== undefined &&
+          rest.status !== "CANCELLED"
+        ) {
+          throw new ApiError(
+            409,
+            "Una orden Cancelada / No Reparada es terminal y no puede reabrirse para proteger la integridad del inventario.",
+            "ORDER_CANCELLED_TERMINAL"
+          );
+        }
+
         // Validar abono antes de mutar
         if (rest.depositPaidClp !== undefined) {
           const nextDeliveryFee = rest.deliveryFeeClp ?? order.deliveryFeeClp;
@@ -1160,6 +1177,13 @@ export const mockApi = {
         const db = readDb();
         const order = db.orders.find((o) => o.id === orderId);
         if (!order) throw new ApiError(404, "Orden no encontrada.");
+        if (order.status === "CANCELLED") {
+          throw new ApiError(
+            409,
+            "No se pueden agregar repuestos a una orden Cancelada / No Reparada.",
+            "ORDER_CANCELLED_TERMINAL"
+          );
+        }
 
         db.orderServiceItems.push({
           id: nextId("osi"),
@@ -1235,6 +1259,13 @@ export const mockApi = {
         const db = readDb();
         const order = db.orders.find((o) => o.id === orderId);
         if (!order) throw new ApiError(404, "Orden no encontrada.");
+        if (order.status === "CANCELLED") {
+          throw new ApiError(
+            409,
+            "No se pueden agregar repuestos a una orden Cancelada / No Reparada.",
+            "ORDER_CANCELLED_TERMINAL"
+          );
+        }
 
         const qty = Math.trunc(payload.quantity);
         if (qty <= 0) {
@@ -1326,6 +1357,13 @@ export const mockApi = {
         if (!order || idx === -1) {
           throw new ApiError(404, "Repuesto no encontrado en la orden.");
         }
+        if (order.status === "CANCELLED") {
+          throw new ApiError(
+            409,
+            "No se pueden retirar repuestos de una orden ya cancelada (el reintegro de inventario ya fue procesado).",
+            "ORDER_CANCELLED_TERMINAL"
+          );
+        }
 
         const [removed] = db.orderPartItems.splice(idx, 1);
         if (
@@ -1366,6 +1404,13 @@ export const mockApi = {
         const db = readDb();
         const order = db.orders.find((o) => o.id === orderId);
         if (!order) throw new ApiError(404, "Orden no encontrada.");
+        if (order.status === "CANCELLED") {
+          throw new ApiError(
+            409,
+            "No se pueden agregar repuestos a una orden Cancelada / No Reparada.",
+            "ORDER_CANCELLED_TERMINAL"
+          );
+        }
 
         const existingStageCount = db.orderPhotos.filter(
           (p) => p.serviceOrderId === orderId && p.stage === payload.stage
