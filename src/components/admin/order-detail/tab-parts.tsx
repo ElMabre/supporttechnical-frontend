@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
+  ArrowSquareOutIcon,
   CubeIcon,
   ShoppingBagIcon,
   TrashIcon,
@@ -499,6 +501,14 @@ export function TabParts({
             <strong className="font-mono text-foreground tabular-clp">
               <ClpAmount amount={order.partsCostClp} />
             </strong>
+            {" · "}
+            <Link
+              href="/admin/inventario"
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              <span>Ver inventario</span>
+              <ArrowSquareOutIcon size={12} aria-hidden="true" />
+            </Link>
           </p>
         </div>
 

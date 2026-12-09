@@ -87,6 +87,7 @@ function slugify(value: string): string {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[°ºª]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -1180,7 +1181,7 @@ export const mockApi = {
         if (order.status === "CANCELLED") {
           throw new ApiError(
             409,
-            "No se pueden agregar repuestos a una orden Cancelada / No Reparada.",
+            "No se pueden agregar servicios a una orden Cancelada / No Reparada.",
             "ORDER_CANCELLED_TERMINAL"
           );
         }
@@ -1267,9 +1268,30 @@ export const mockApi = {
           );
         }
 
+        if (!Number.isFinite(payload.quantity)) {
+          throw new ApiError(400, "La cantidad debe ser un número entero válido.");
+        }
         const qty = Math.trunc(payload.quantity);
         if (qty <= 0) {
           throw new ApiError(400, "La cantidad debe ser mayor a cero.");
+        }
+        if (
+          !Number.isFinite(payload.unitChargedClp) ||
+          payload.unitChargedClp < 0
+        ) {
+          throw new ApiError(
+            400,
+            "El precio cobrado unitario debe ser un entero CLP mayor o igual a cero."
+          );
+        }
+        if (
+          payload.unitCostClp !== undefined &&
+          (!Number.isFinite(payload.unitCostClp) || payload.unitCostClp < 0)
+        ) {
+          throw new ApiError(
+            400,
+            "El costo unitario debe ser un entero CLP mayor o igual a cero."
+          );
         }
 
         const now = nowIso();
@@ -1404,13 +1426,6 @@ export const mockApi = {
         const db = readDb();
         const order = db.orders.find((o) => o.id === orderId);
         if (!order) throw new ApiError(404, "Orden no encontrada.");
-        if (order.status === "CANCELLED") {
-          throw new ApiError(
-            409,
-            "No se pueden agregar repuestos a una orden Cancelada / No Reparada.",
-            "ORDER_CANCELLED_TERMINAL"
-          );
-        }
 
         const existingStageCount = db.orderPhotos.filter(
           (p) => p.serviceOrderId === orderId && p.stage === payload.stage
@@ -1469,7 +1484,28 @@ export const mockApi = {
         if (idx === -1) throw new ApiError(404, "Fotografía no encontrada.");
 
         assertPhotoNotPublishedCover(db, photoId);
-        db.orderPhotos.splice(idx, 1);
+        const [removed] = db.orderPhotos.splice(idx, 1);
+
+        // Si un Caso de Galería en BORRADOR referenciaba esta foto, reasigna otra de la misma etapa o limpia el ID
+        const draftCase = db.galleryCases.find(
+          (g) =>
+            g.serviceOrderId === orderId &&
+            g.status === "DRAFT" &&
+            (g.coverBeforePhotoId === photoId || g.coverAfterPhotoId === photoId)
+        );
+        if (draftCase) {
+          const fallback = db.orderPhotos.find(
+            (p) => p.serviceOrderId === orderId && p.stage === removed.stage
+          );
+          if (draftCase.coverBeforePhotoId === photoId) {
+            draftCase.coverBeforePhotoId = fallback?.id ?? "";
+          }
+          if (draftCase.coverAfterPhotoId === photoId) {
+            draftCase.coverAfterPhotoId = fallback?.id ?? "";
+          }
+          draftCase.updatedAt = nowIso();
+        }
+
         persistDb(db);
         return { ok: true };
       },
@@ -1520,13 +1556,19 @@ export const mockApi = {
     inventory: {
       async list(query?: string): Promise<InventoryItem[]> {
         const db = readDb();
-        const q = query?.trim().toLowerCase();
+        const q = query
+          ?.normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toLowerCase();
         return clone(
           db.inventoryItems.filter((item) => {
             if (!q) return true;
-            return `${item.sku ?? ""} ${item.name} ${item.category}`
-              .toLowerCase()
-              .includes(q);
+            const hay = `${item.sku ?? ""} ${item.name} ${item.category} ${item.description ?? ""}`
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .toLowerCase();
+            return hay.includes(q);
           })
         );
       },
@@ -1535,17 +1577,59 @@ export const mockApi = {
         payload: CreateInventoryItemPayload
       ): Promise<InventoryItem> {
         const db = readDb();
+        const normalizedSku = payload.sku?.trim() || null;
+        if (
+          normalizedSku &&
+          db.inventoryItems.some(
+            (i) => i.sku?.toLowerCase() === normalizedSku.toLowerCase()
+          )
+        ) {
+          throw new ApiError(
+            409,
+            `El SKU "${normalizedSku}" ya está registrado en el inventario.`,
+            "DUPLICATE_SKU"
+          );
+        }
+
+        if (
+          !Number.isFinite(payload.stockQuantity) ||
+          payload.stockQuantity < 0
+        ) {
+          throw new ApiError(
+            400,
+            "El stock inicial debe ser un número entero mayor o igual a cero."
+          );
+        }
+        if (
+          !Number.isFinite(payload.unitCostClp) ||
+          payload.unitCostClp < 0
+        ) {
+          throw new ApiError(
+            400,
+            "El costo unitario debe ser un monto CLP mayor o igual a cero."
+          );
+        }
+        if (
+          !Number.isFinite(payload.referencePriceClp) ||
+          payload.referencePriceClp < 0
+        ) {
+          throw new ApiError(
+            400,
+            "El precio referencial debe ser un monto CLP mayor o igual a cero."
+          );
+        }
+
         const now = nowIso();
-        const initialStock = Math.max(0, Math.trunc(payload.stockQuantity));
+        const initialStock = Math.trunc(payload.stockQuantity);
         const created: InventoryItem = {
           id: nextId("inv"),
-          sku: payload.sku?.trim() || null,
+          sku: normalizedSku,
           name: payload.name.trim(),
           category: payload.category.trim(),
           description: payload.description?.trim() || null,
           stockQuantity: initialStock,
-          unitCostClp: Math.max(0, Math.trunc(payload.unitCostClp)),
-          referencePriceClp: Math.max(0, Math.trunc(payload.referencePriceClp)),
+          unitCostClp: Math.trunc(payload.unitCostClp),
+          referencePriceClp: Math.trunc(payload.referencePriceClp),
           isActive: payload.isActive ?? true,
           createdAt: now,
           updatedAt: now,
@@ -1577,15 +1661,60 @@ export const mockApi = {
         const item = db.inventoryItems.find((i) => i.id === id);
         if (!item) throw new ApiError(404, "Ítem de Inventario no encontrado.");
 
+        const nextSku =
+          payload.sku !== undefined ? payload.sku?.trim() || null : item.sku;
+        if (
+          nextSku &&
+          db.inventoryItems.some(
+            (i) => i.id !== id && i.sku?.toLowerCase() === nextSku.toLowerCase()
+          )
+        ) {
+          throw new ApiError(
+            409,
+            `El SKU "${nextSku}" ya está registrado en otro ítem.`,
+            "DUPLICATE_SKU"
+          );
+        }
+
+        if (
+          payload.unitCostClp !== undefined &&
+          (!Number.isFinite(payload.unitCostClp) || payload.unitCostClp < 0)
+        ) {
+          throw new ApiError(
+            400,
+            "El costo unitario debe ser un monto CLP mayor o igual a cero."
+          );
+        }
+        if (
+          payload.referencePriceClp !== undefined &&
+          (!Number.isFinite(payload.referencePriceClp) ||
+            payload.referencePriceClp < 0)
+        ) {
+          throw new ApiError(
+            400,
+            "El precio referencial debe ser un monto CLP mayor o igual a cero."
+          );
+        }
+
         Object.assign(item, {
           ...payload,
+          sku: nextSku,
+          name: payload.name !== undefined ? payload.name.trim() : item.name,
+          category:
+            payload.category !== undefined
+              ? payload.category.trim()
+              : item.category,
+          description:
+            payload.description !== undefined
+              ? payload.description?.trim() || null
+              : item.description,
           unitCostClp:
             payload.unitCostClp !== undefined
-              ? Math.max(0, Math.trunc(payload.unitCostClp))
+              ? Math.trunc(payload.unitCostClp)
               : item.unitCostClp,
           referencePriceClp:
             payload.referencePriceClp !== undefined
-              ? Math.max(0, Math.trunc(payload.referencePriceClp))
+              ? Math.trunc(payload.referencePriceClp)
               : item.referencePriceClp,
           updatedAt: nowIso(),
         });
@@ -1596,7 +1725,13 @@ export const mockApi = {
       async listMovements(id: string): Promise<InventoryMovement[]> {
         const db = readDb();
         return clone(
-          db.inventoryMovements.filter((m) => m.inventoryItemId === id)
+          db.inventoryMovements
+            .filter((m) => m.inventoryItemId === id)
+            .sort(
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+            )
         );
       },
 
@@ -1608,6 +1743,9 @@ export const mockApi = {
         const item = db.inventoryItems.find((i) => i.id === id);
         if (!item) throw new ApiError(404, "Ítem de Inventario no encontrado.");
 
+        if (!Number.isFinite(payload.quantityDelta)) {
+          throw new ApiError(400, "La variación de stock debe ser un entero válido.");
+        }
         const delta = Math.trunc(payload.quantityDelta);
         if (delta === 0) {
           throw new ApiError(400, "La variación de stock no puede ser cero.");
@@ -1699,6 +1837,13 @@ export const mockApi = {
         const db = readDb();
         const order = db.orders.find((o) => o.id === payload.serviceOrderId);
         if (!order) throw new ApiError(404, "Orden no encontrada.");
+        if (db.galleryCases.some((g) => g.serviceOrderId === order.id)) {
+          throw new ApiError(
+            409,
+            "Esta Orden de Servicio ya posee un Caso de Galería vinculado.",
+            "GALLERY_CASE_ALREADY_EXISTS"
+          );
+        }
 
         const beforePhoto = db.orderPhotos.find(
           (p) =>
@@ -1729,7 +1874,17 @@ export const mockApi = {
         }
 
         const now = nowIso();
-        const slug = payload.slug?.trim() || slugify(payload.publicTitle);
+        const slug = slugify(payload.slug?.trim() || payload.publicTitle);
+        if (!slug) {
+          throw new ApiError(400, "El slug público del caso es obligatorio.");
+        }
+        if (db.galleryCases.some((g) => g.slug === slug)) {
+          throw new ApiError(
+            409,
+            `El slug "${slug}" ya está siendo usado por otro Caso de Galería.`,
+            "DUPLICATE_GALLERY_SLUG"
+          );
+        }
 
         const created: GalleryCase = {
           id: nextId("gal"),
@@ -1769,13 +1924,30 @@ export const mockApi = {
 
         const nextBeforeId = payload.coverBeforePhotoId ?? item.coverBeforePhotoId;
         const nextAfterId = payload.coverAfterPhotoId ?? item.coverAfterPhotoId;
-        const beforePhoto = db.orderPhotos.find((p) => p.id === nextBeforeId);
-        const afterPhoto = db.orderPhotos.find((p) => p.id === nextAfterId);
+        const beforePhoto = db.orderPhotos.find(
+          (p) =>
+            p.id === nextBeforeId &&
+            p.serviceOrderId === item.serviceOrderId &&
+            p.stage === "BEFORE"
+        );
+        const afterPhoto = db.orderPhotos.find(
+          (p) =>
+            p.id === nextAfterId &&
+            p.serviceOrderId === item.serviceOrderId &&
+            p.stage === "AFTER"
+        );
         const nextStatus = payload.status ?? item.status;
+
+        if (!beforePhoto || !afterPhoto) {
+          throw new ApiError(
+            400,
+            "Debes elegir una foto Antes y una foto Después pertenecientes a esta orden."
+          );
+        }
 
         if (
           nextStatus === "PUBLISHED" &&
-          (!beforePhoto?.isPublic || !afterPhoto?.isPublic)
+          (!beforePhoto.isPublic || !afterPhoto.isPublic)
         ) {
           throw new ApiError(
             400,
@@ -1783,8 +1955,35 @@ export const mockApi = {
           );
         }
 
+        const nextSlug =
+          payload.slug !== undefined
+            ? slugify(payload.slug)
+            : item.slug;
+        if (!nextSlug) {
+          throw new ApiError(400, "El slug público del caso es obligatorio.");
+        }
+        if (
+          nextSlug !== item.slug &&
+          db.galleryCases.some((g) => g.id !== id && g.slug === nextSlug)
+        ) {
+          throw new ApiError(
+            409,
+            `El slug "${nextSlug}" ya está siendo usado por otro Caso de Galería.`,
+            "DUPLICATE_GALLERY_SLUG"
+          );
+        }
+
         Object.assign(item, {
           ...payload,
+          slug: nextSlug,
+          publicTitle:
+            payload.publicTitle !== undefined
+              ? payload.publicTitle.trim()
+              : item.publicTitle,
+          technicalSummary:
+            payload.technicalSummary !== undefined
+              ? payload.technicalSummary.trim()
+              : item.technicalSummary,
           updatedAt: nowIso(),
           publishedAt:
             nextStatus === "PUBLISHED"
