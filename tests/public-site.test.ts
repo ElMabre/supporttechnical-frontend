@@ -58,7 +58,7 @@ test("buildReviewRequestPayload omite serviceAddress cuando deliveryMode es IN_P
   const inPerson = buildReviewRequestPayload(
     makeValidForm({
       deliveryMode: "IN_PERSON",
-      serviceAddress: "Providencia 1234",
+      serviceAddress: "Santiago Centro 1234, Región Metropolitana",
       serviceId: "",
     })
   );
@@ -68,10 +68,13 @@ test("buildReviewRequestPayload omite serviceAddress cuando deliveryMode es IN_P
   const pickup = buildReviewRequestPayload(
     makeValidForm({
       deliveryMode: "PICKUP_ONLY",
-      serviceAddress: "  Av. Providencia 1234, Depto 502  ",
+      serviceAddress: "  Av. Libertador 1234, Santiago, Región Metropolitana  ",
     })
   );
-  assert.equal(pickup.serviceAddress, "Av. Providencia 1234, Depto 502");
+  assert.equal(
+    pickup.serviceAddress,
+    "Av. Libertador 1234, Santiago, Región Metropolitana"
+  );
 });
 
 test("resolveInitialReviewForm precarga servicio y categoría desde query params", async () => {

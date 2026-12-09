@@ -4,11 +4,12 @@ import { apiClient } from "@/lib/api/client";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await apiClient.public.getSiteSettings();
+  const brandTitle = settings.businessName.trim() || "SupportTechnical";
   return {
-    title: `${settings.businessName} — Mantención y Reparación de PCs, Notebooks y Consolas`,
+    title: { absolute: brandTitle },
     description: settings.heroSubtitle,
     openGraph: {
-      title: `${settings.businessName} — Servicio Técnico Especializado`,
+      title: brandTitle,
       description: settings.heroSubtitle,
       type: "website",
       locale: "es_CL",

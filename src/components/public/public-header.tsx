@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListIcon, WrenchIcon } from "@phosphor-icons/react";
+import { ListIcon } from "@phosphor-icons/react";
+import { BrandLogo, formatBrandDomain } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,9 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
 import type { PublicSiteSettingsDto } from "@/lib/api/types";
-import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
 import { cn } from "@/lib/utils";
 
 interface PublicHeaderProps {
@@ -43,16 +42,11 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
       },
       { label: "Cómo trabajamos", href: "/#como-trabajamos" },
     ];
-    if (settings.portfolioSectionEnabled) {
+    if (settings.portfolioSectionEnabled && settings.portfolioUrl) {
       items.push({ label: "Portafolio", href: "/#portafolio" });
     }
     return items;
-  }, [settings.portfolioSectionEnabled]);
-
-  const whatsappUrl = buildWhatsappUrl(
-    settings.whatsappNumber,
-    settings.whatsappDefaultMessage
-  );
+  }, [settings.portfolioSectionEnabled, settings.portfolioUrl]);
 
   const isNavItemActive = (item: NavItem) => {
     if (!item.matchPrefix) return false;
@@ -74,23 +68,14 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-5 md:px-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md pr-1 text-brand-slate transition-colors hover:text-primary"
+          aria-label={`${formatBrandDomain(settings.businessName)} — Ir al inicio`}
+          className="inline-flex min-h-11 min-w-0 items-center rounded-md pr-1 transition-opacity duration-150 hover:opacity-90"
         >
-          {settings.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={settings.logoUrl}
-              alt={settings.businessName}
-              className="size-8 shrink-0 rounded-lg object-contain"
-            />
-          ) : (
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-slate text-slate-50">
-              <WrenchIcon size={18} weight="bold" aria-hidden="true" />
-            </span>
-          )}
-          <span className="truncate font-heading text-lg font-bold tracking-tight">
-            {settings.businessName}
-          </span>
+          <BrandLogo
+            businessName={settings.businessName}
+            logoUrl={settings.logoUrl}
+            surface="light"
+          />
         </Link>
 
         <nav
@@ -105,7 +90,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                  "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-150 ease-[var(--ease-out)]",
                   active
                     ? "bg-primary/10 font-semibold text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -117,22 +102,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
-          <Button
-            variant="whatsapp-outline"
-            size="default"
-            nativeButton={false}
-            render={
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <WhatsappBrandIcon className="size-4" />
-            WhatsApp
-          </Button>
+        <div className="hidden items-center lg:flex">
           <Button
             variant="cta"
             size="default"
@@ -159,8 +129,13 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
 
           <SheetContent side="right" className="w-[86vw] max-w-sm p-0">
             <SheetHeader className="border-b border-border px-5 py-4 text-left">
-              <SheetTitle className="font-heading text-lg font-bold text-brand-slate">
-                {settings.businessName}
+              <SheetTitle>
+                <BrandLogo
+                  businessName={settings.businessName}
+                  logoUrl={settings.logoUrl}
+                  surface="light"
+                  size="sm"
+                />
               </SheetTitle>
               <SheetDescription>
                 Mantención y reparación técnica de PCs, notebooks y consolas.
@@ -176,7 +151,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                 onClick={() => setMobileMenuOpen(false)}
                 aria-current={pathname === "/" ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center rounded-lg px-3.5 text-base font-medium transition-colors",
+                  "flex min-h-11 items-center rounded-lg px-3.5 text-base font-medium transition-[color,background-color] duration-150",
                   pathname === "/"
                     ? "bg-primary/10 font-semibold text-primary"
                     : "text-foreground hover:bg-muted"
@@ -193,7 +168,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                     onClick={() => setMobileMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center rounded-lg px-3.5 text-base font-medium transition-colors",
+                      "flex min-h-11 items-center rounded-lg px-3.5 text-base font-medium transition-[color,background-color] duration-150",
                       active
                         ? "bg-primary/10 font-semibold text-primary"
                         : "text-foreground hover:bg-muted"
@@ -205,7 +180,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
               })}
             </nav>
 
-            <SheetFooter className="gap-2.5 border-t border-border px-4 py-4">
+            <SheetFooter className="border-t border-border px-4 py-4">
               <Button
                 variant="cta"
                 size="lg"
@@ -215,23 +190,6 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                 render={<Link href="/solicitar-revision" />}
               >
                 Solicitar Revisión
-              </Button>
-              <Button
-                variant="whatsapp-outline"
-                size="lg"
-                className="min-h-11 w-full"
-                nativeButton={false}
-                onClick={() => setMobileMenuOpen(false)}
-                render={
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                <WhatsappBrandIcon className="size-4" />
-                Consultar por WhatsApp
               </Button>
             </SheetFooter>
           </SheetContent>

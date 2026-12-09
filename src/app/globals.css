@@ -23,18 +23,19 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Marca y acentos funcionales (MASTER.md §2) */
+  /* Marca y acentos funcionales (MASTER.md §2 — Azul Técnico SupportTechnical) */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-on-primary: var(--primary-foreground);
   --color-brand-slate: var(--brand-slate);
+  --color-brand-electric: var(--brand-electric);
 
   /* Hover neutro para primitives de shadcn/ui */
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
 
-  /* CTA de conversión exclusivo Sitio Público ("Solicitar Revisión") */
+  /* CTA de conversión principal ("Solicitar Revisión" — Azul Eléctrico de marca) */
   --color-cta: var(--cta);
   --color-cta-hover: var(--cta-hover);
   --color-cta-foreground: var(--cta-foreground);
@@ -99,15 +100,16 @@
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --input: #cbd5e1;
-  --ring: #2563eb;
+  --ring: #0066e0;
 
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --primary: #0066e0;
+  --primary-hover: #0052b8;
   --primary-foreground: #ffffff;
   --brand-slate: #0f172a;
+  --brand-electric: #0f80f7;
 
-  --cta: #c2410c;
-  --cta-hover: #9a3412;
+  --cta: #0066e0;
+  --cta-hover: #0052b8;
   --cta-foreground: #ffffff;
 
   --whatsapp: #15803d;
@@ -124,18 +126,20 @@
   /* Sidebar Admin */
   --sidebar: #ffffff;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #1d4ed8;
+  --sidebar-primary: #0066e0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f1f5f9;
   --sidebar-accent-foreground: #0f172a;
   --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
+  --sidebar-ring: #0066e0;
 
-  /* Duraciones de movimiento (MASTER.md §6) */
+  /* Duraciones y curvas de movimiento (Design Engineering / MASTER.md §6) */
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 280ms;
-  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .dark {
@@ -156,15 +160,16 @@
   --border: #334155;
   --border-strong: #475569;
   --input: #475569;
-  --ring: #60a5fa;
+  --ring: #3898ff;
 
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
+  --primary: #3898ff;
+  --primary-hover: #60aeff;
   --primary-foreground: #0f172a;
   --brand-slate: #e2e8f0;
+  --brand-electric: #3898ff;
 
-  --cta: #ea580c;
-  --cta-hover: #f97316;
+  --cta: #3898ff;
+  --cta-hover: #60aeff;
   --cta-foreground: #0f172a;
 
   --whatsapp: #16a34a;
@@ -178,12 +183,12 @@
 
   --sidebar: #111827;
   --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #3b82f6;
+  --sidebar-primary: #3898ff;
   --sidebar-primary-foreground: #0f172a;
   --sidebar-accent: #1e293b;
   --sidebar-accent-foreground: #f8fafc;
   --sidebar-border: #334155;
-  --sidebar-ring: #60a5fa;
+  --sidebar-ring: #3898ff;
 }
 
 @layer base {

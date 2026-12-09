@@ -26,8 +26,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SupportTechnical — Mantención y Reparación de PCs, Notebooks y Consolas",
-    template: "%s | SupportTechnical",
+    default: "SupportTechnical",
+    template: "%s · SupportTechnical",
   },
   description:
     "Servicio técnico profesional en mantención, diagnóstico y reparación de computadores, notebooks y consolas con evidencia fotográfica Antes y Después y garantía.",

@@ -24,7 +24,8 @@ export function createInitialMockDatabase(): MockDatabaseState {
         "Hola SupportTechnical, quiero consultar por una mantención o reparación.",
       contactEmail: "contacto@supporttechnical.cl",
       businessHours: "Lunes a Viernes 09:30–19:00 · Sábados 10:00–14:00",
-      locationLabel: "Providencia, Santiago (Presencial y retiro a domicilio)",
+      locationLabel:
+        "Santiago, Región Metropolitana (Presencial y retiro a domicilio)",
       socialLinks: [
         {
           platform: "instagram",
@@ -518,7 +519,7 @@ export function createInitialMockDatabase(): MockDatabaseState {
         equipmentId: "eq-2",
         orderType: "DIAGNOSTIC",
         deliveryMode: "DELIVERY_ONLY",
-        serviceAddress: "Los Leones 910, Providencia",
+        serviceAddress: "Av. Irarrázaval 2410, Santiago, Región Metropolitana",
         status: "DIAGNOSING",
         reportedIssue: "Pantallazo azul ocasional al renderizar video en Premiere.",
         technicalDiagnosis: "Ejecutando MemTest86 y revisión SMART de discos.",

@@ -159,7 +159,7 @@ test("conversión de ReviewRequest es idempotente y evita duplicar órdenes", as
     clientPhone: "+56977778888",
     equipmentCategory: "NOTEBOOK",
     deliveryMode: "PICKUP_ONLY",
-    serviceAddress: "Providencia 1234",
+    serviceAddress: "Santiago Centro 1234, Región Metropolitana",
     problemDescription: "Se apaga al jugar después de 10 minutos",
   });
   assert.equal(created.status, "NEW");

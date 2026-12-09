@@ -119,6 +119,13 @@ function readDb(): MockDatabaseState {
     if (raw) {
       const parsed = JSON.parse(raw) as MockDatabaseState;
       if (parsed && parsed.siteSettings && Array.isArray(parsed.orders)) {
+        if (
+          parsed.siteSettings.locationLabel ===
+          "Providencia, Santiago (Presencial y retiro a domicilio)"
+        ) {
+          parsed.siteSettings.locationLabel =
+            "Santiago, Región Metropolitana (Presencial y retiro a domicilio)";
+        }
         memoryDb = parsed;
         return memoryDb;
       }
