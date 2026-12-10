@@ -378,7 +378,7 @@ function CmsSiteInfoInner({ settings, onRefresh }: CmsSiteInfoTabProps) {
                 setContactEmail(event.target.value);
                 setErrors((prev) => ({ ...prev, contactEmail: undefined }));
               }}
-              placeholder="contacto@supporttechnical.cl"
+              placeholder="stechnicalcl@gmail.com"
               aria-invalid={Boolean(errors.contactEmail)}
               disabled={saving}
               className="h-11 border-border-strong bg-background md:h-9 md:text-sm"

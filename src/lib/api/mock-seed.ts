@@ -25,7 +25,7 @@ export function createInitialMockDatabase(): MockDatabaseState {
       logoPublicId: null,
       whatsappNumber: DEFAULT_WHATSAPP_NUMBER,
       whatsappDefaultMessage: DEFAULT_WHATSAPP_MESSAGE,
-      contactEmail: "contacto@supporttechnical.cl",
+      contactEmail: "stechnicalcl@gmail.com",
       businessHours: "Lunes a Viernes 09:30–19:00 · Sábados 10:00–14:00",
       locationLabel:
         "Santiago, Región Metropolitana (Presencial y retiro a domicilio)",
