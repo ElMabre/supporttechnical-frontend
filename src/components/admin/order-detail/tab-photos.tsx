@@ -214,6 +214,9 @@ export function TabPhotos({
   const [conflictNotice, setConflictNotice] = React.useState<string | null>(
     null
   );
+  const [cloudinaryNotice, setCloudinaryNotice] = React.useState<string | null>(
+    null
+  );
   const [lightboxPhoto, setLightboxPhoto] = React.useState<OrderPhoto | null>(
     null
   );
@@ -294,6 +297,7 @@ export function TabPhotos({
     if (validFiles.length === 0) return;
 
     setUploadingStage(stage);
+    setCloudinaryNotice(null);
     let uploadedCount = 0;
 
     try {
@@ -313,7 +317,20 @@ export function TabPhotos({
             { method: "POST", body: formData }
           );
           if (!uploadRes.ok) {
-            throw new Error(`Error al subir "${file.name}" a Cloudinary.`);
+            let detail = "";
+            try {
+              const errBody = (await uploadRes.json()) as {
+                error?: { message?: string };
+              };
+              if (errBody.error?.message) {
+                detail = ` (${errBody.error.message})`;
+              }
+            } catch {
+              // Ignorar respuesta no JSON de Cloudinary
+            }
+            throw new Error(
+              `Error al subir "${file.name}" a Cloudinary${detail}.`
+            );
           }
           const cld = (await uploadRes.json()) as {
             public_id: string;
@@ -326,9 +343,9 @@ export function TabPhotos({
             stage,
             cloudinaryPublicId: cld.public_id,
             secureUrl: cld.secure_url,
-            width: cld.width || 1200,
-            height: cld.height || 900,
-            caption: file.name.replace(/\.[^.]+$/, ""),
+            width: Math.max(1, Math.trunc(cld.width || 1200)),
+            height: Math.max(1, Math.trunc(cld.height || 900)),
+            caption: file.name.replace(/\.[^.]+$/, "").slice(0, 240) || null,
             isPublic: false,
           });
         } else {
@@ -340,7 +357,7 @@ export function TabPhotos({
             secureUrl: dataUrl,
             width,
             height,
-            caption: file.name.replace(/\.[^.]+$/, ""),
+            caption: file.name.replace(/\.[^.]+$/, "").slice(0, 240) || null,
             isPublic: false,
           });
         }
@@ -354,13 +371,24 @@ export function TabPhotos({
           : `${uploadedCount} fotos "${stage === "BEFORE" ? "Antes" : "Después"}" agregadas como Privadas.`
       );
     } catch (err) {
-      toast.error(
-        err instanceof ApiError
-          ? err.message
-          : err instanceof Error
+      if (
+        err instanceof ApiError &&
+        (err.status === 503 || err.code === "CLOUDINARY_NOT_CONFIGURED")
+      ) {
+        const message =
+          err.message ||
+          "Cloudinary no está configurado en el backend. Agrega CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY y CLOUDINARY_API_SECRET en supporttechnical-backend/.env para subir fotos reales.";
+        setCloudinaryNotice(message);
+        toast.error(message);
+      } else {
+        toast.error(
+          err instanceof ApiError
             ? err.message
-            : "No se pudieron subir las fotografías."
-      );
+            : err instanceof Error
+              ? err.message
+              : "No se pudieron subir las fotografías."
+        );
+      }
     } finally {
       setUploadingStage(null);
       if (beforeInputRef.current) beforeInputRef.current.value = "";
@@ -794,6 +822,37 @@ export function TabPhotos({
           ) : null}
         </div>
       </div>
+
+      {/* Aviso claro si Cloudinary no está configurado en el servidor (503 CLOUDINARY_NOT_CONFIGURED) */}
+      {cloudinaryNotice ? (
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-lg border border-[#FCD34D] bg-[#FEF3C7] px-4 py-3 text-xs text-[#92400E]"
+        >
+          <div className="flex items-start gap-2.5">
+            <ShieldWarningIcon
+              size={18}
+              weight="fill"
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                Subida a Cloudinary no configurada en el backend
+              </p>
+              <p className="leading-relaxed">{cloudinaryNotice}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCloudinaryNotice(null)}
+            aria-label="Cerrar aviso de Cloudinary"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[#92400E] hover:bg-[#92400E]/10"
+          >
+            <XIcon size={14} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
 
       {/* Dos carriles explícitos: Antes y Después (sin etapa Durante) */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

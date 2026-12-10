@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GalleryCatalog } from "@/components/public/gallery-catalog";
-import { apiClient } from "@/lib/api/client";
+import { fetchPublicGalleryServer } from "@/lib/api/public-server";
 
 export const metadata: Metadata = {
   title: "Galería Antes y Después",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const cases = await apiClient.public.getGallery();
+  const cases = await fetchPublicGalleryServer();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-5 md:px-6 lg:py-14">

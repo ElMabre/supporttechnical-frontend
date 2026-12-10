@@ -3,15 +3,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ServiceDetailView } from "@/components/public/service-detail-view";
-import { API_MODE, apiClient } from "@/lib/api/client";
-import type { PublicServiceDto } from "@/lib/api/types";
+import { API_MODE } from "@/lib/api/client";
+import {
+  fetchPublicServiceBySlugServer,
+  fetchPublicServicesServer,
+  fetchPublicSiteSettingsServer,
+} from "@/lib/api/public-server";
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const services = await apiClient.public.getServices();
+  const services = await fetchPublicServicesServer();
   return services.map((service) => ({ slug: service.slug }));
 }
 
@@ -19,22 +23,21 @@ export async function generateMetadata({
   params,
 }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const service = await apiClient.public.getServiceBySlug(slug);
-    return {
-      title: service.name,
-      description: service.shortDescription,
-      openGraph: {
-        title: `${service.name} | SupportTechnical`,
-        description: service.shortDescription,
-        images: service.imageUrl ? [{ url: service.imageUrl }] : undefined,
-      },
-    };
-  } catch {
+  const service = await fetchPublicServiceBySlugServer(slug);
+  if (!service) {
     return {
       title: "Servicio no encontrado",
     };
   }
+  return {
+    title: service.name,
+    description: service.shortDescription,
+    openGraph: {
+      title: `${service.name} | SupportTechnical`,
+      description: service.shortDescription,
+      images: service.imageUrl ? [{ url: service.imageUrl }] : undefined,
+    },
+  };
 }
 
 function ServiceDetailSkeleton() {
@@ -63,19 +66,15 @@ async function ServiceDetailContent({
 }) {
   const { slug } = await params;
 
-  let service: PublicServiceDto | null = null;
-  try {
-    service = await apiClient.public.getServiceBySlug(slug);
-  } catch {
-    if (API_MODE === "http") {
-      notFound();
-    }
-  }
-
-  const [allServices, settings] = await Promise.all([
-    apiClient.public.getServices(),
-    apiClient.public.getSiteSettings(),
+  const [service, allServices, settings] = await Promise.all([
+    fetchPublicServiceBySlugServer(slug),
+    fetchPublicServicesServer(),
+    fetchPublicSiteSettingsServer(),
   ]);
+
+  if (!service && API_MODE === "http") {
+    notFound();
+  }
 
   const related = allServices
     .filter((item) => item.slug !== slug)

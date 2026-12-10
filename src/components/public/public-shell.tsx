@@ -20,9 +20,14 @@ export function PublicShell({ initialSettings, children }: PublicShellProps) {
   React.useEffect(() => {
     let active = true;
     const sync = () => {
-      void apiClient.public.getSiteSettings().then((next) => {
-        if (active) setSettings(next);
-      });
+      void apiClient.public
+        .getSiteSettings()
+        .then((next) => {
+          if (active) setSettings(next);
+        })
+        .catch(() => {
+          // Mantener configuración inicial SSR si falla la red
+        });
     };
 
     sync();

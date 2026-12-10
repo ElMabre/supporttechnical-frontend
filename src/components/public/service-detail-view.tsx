@@ -63,13 +63,17 @@ export function ServiceDetailView({
         apiClient.public.getServiceBySlug(slug).catch(() => null),
         apiClient.public.getServices(),
         apiClient.public.getSiteSettings(),
-      ]).then(([nextService, allServices, nextSettings]) => {
-        if (!active) return;
-        setSyncedService(nextService);
-        setHasSynced(true);
-        setRelated(allServices.filter((item) => item.slug !== slug).slice(0, 3));
-        setSettings(nextSettings);
-      });
+      ])
+        .then(([nextService, allServices, nextSettings]) => {
+          if (!active) return;
+          setSyncedService(nextService);
+          setHasSynced(true);
+          setRelated(allServices.filter((item) => item.slug !== slug).slice(0, 3));
+          setSettings(nextSettings);
+        })
+        .catch(() => {
+          // Mantener detalle SSR inicial si falla la red
+        });
     };
 
     sync();

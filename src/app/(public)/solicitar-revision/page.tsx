@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReviewRequestForm } from "@/components/public/review-request-form";
-import { apiClient } from "@/lib/api/client";
+import {
+  fetchPublicServicesServer,
+  fetchPublicSiteSettingsServer,
+} from "@/lib/api/public-server";
 
 export const metadata: Metadata = {
   title: "Solicitar Revisión",
@@ -41,8 +44,8 @@ function ReviewRequestFormSkeleton() {
 
 export default async function ReviewRequestPage() {
   const [services, settings] = await Promise.all([
-    apiClient.public.getServices(),
-    apiClient.public.getSiteSettings(),
+    fetchPublicServicesServer(),
+    fetchPublicSiteSettingsServer(),
   ]);
 
   return (

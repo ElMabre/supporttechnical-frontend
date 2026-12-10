@@ -57,6 +57,7 @@ import {
 } from "@/lib/admin/hito4a-helpers";
 import { paginateItems } from "@/lib/admin/hito5-cms-helpers";
 import { getFirstInvalidFieldId } from "@/lib/auth/admin-session-core";
+import { notifyAdminCountsChanged } from "@/lib/admin/admin-sync";
 import { apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
 import {
@@ -1338,6 +1339,7 @@ export function ReviewRequestsManager() {
     loadData();
     const unsubscribe = subscribeMockStore(() => {
       loadData();
+      notifyAdminCountsChanged();
     });
     return () => {
       reqIdRef.current += 1;
@@ -1370,6 +1372,7 @@ export function ReviewRequestsManager() {
         `Solicitud de ${req.clientName} marcada como ${REVIEW_REQUEST_STATUS_LABELS[nextStatus]}.`
       );
       loadData();
+      notifyAdminCountsChanged();
     } catch (err) {
       toast.error(
         err instanceof ApiError
@@ -1470,30 +1473,36 @@ export function ReviewRequestsManager() {
       </section>
 
       {/* Listado */}
-      {requests.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
-          <EmptyState
-            icon={<TrayIcon size={22} aria-hidden="true" />}
-            title="No hay solicitudes que coincidan con tu filtro"
-            description="Prueba cambiando el estado seleccionado o limpiando el término de búsqueda."
-            action={
-              statusFilter !== "ALL" || searchQuery ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearchQuery("");
-                    handleStatusFilterChange("ALL");
-                  }}
-                >
-                  Ver todas las solicitudes
-                </Button>
-              ) : undefined
-            }
-          />
-        </div>
-      ) : (
+      {(() => {
+        const pagedRequests = paginateItems(requests, page, 20);
+        if (requests.length === 0) {
+          return (
+            <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
+              <EmptyState
+                icon={<TrayIcon size={22} aria-hidden="true" />}
+                title="No hay solicitudes que coincidan con tu filtro"
+                description="Prueba cambiando el estado seleccionado o limpiando el término de búsqueda."
+                action={
+                  statusFilter !== "ALL" || searchQuery ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setPage(1);
+                        handleStatusFilterChange("ALL");
+                      }}
+                    >
+                      Ver todas las solicitudes
+                    </Button>
+                  ) : undefined
+                }
+              />
+            </div>
+          );
+        }
+        return (
         <section className="overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]">
           {/* DESKTOP (>= 768px): Tabla operativa con filas clickeables */}
           <div className="hidden overflow-x-auto md:block">
@@ -1518,7 +1527,7 @@ export function ReviewRequestsManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {paginateItems(requests, page, 20).items.map((req) => {
+                {pagedRequests.items.map((req) => {
                   const isFocused = focusId === req.id;
                   const isConverted =
                     req.status === "CONVERTED" || Boolean(req.convertedOrderId);
@@ -1740,7 +1749,7 @@ export function ReviewRequestsManager() {
 
           {/* MÓVIL (< 768px): Tarjetas operativas clickeables sin scroll horizontal */}
           <ul className="divide-y divide-border md:hidden">
-            {paginateItems(requests, page, 20).items.map((req) => {
+            {pagedRequests.items.map((req) => {
               const isFocused = focusId === req.id;
               const isConverted =
                 req.status === "CONVERTED" || Boolean(req.convertedOrderId);
@@ -1945,23 +1954,19 @@ export function ReviewRequestsManager() {
             })}
           </ul>
 
-          {(() => {
-            const paged = paginateItems(requests, page, 20);
-            return (
-              <ListPagination
-                currentPage={paged.currentPage}
-                totalPages={paged.totalPages}
-                startIndex={paged.startIndex}
-                endIndex={paged.endIndex}
-                total={paged.total}
-                singularLabel="solicitud"
-                pluralLabel="solicitudes"
-                onPageChange={setPage}
-              />
-            );
-          })()}
+          <ListPagination
+            currentPage={pagedRequests.currentPage}
+            totalPages={pagedRequests.totalPages}
+            startIndex={pagedRequests.startIndex}
+            endIndex={pagedRequests.endIndex}
+            total={pagedRequests.total}
+            singularLabel="solicitud"
+            pluralLabel="solicitudes"
+            onPageChange={setPage}
+          />
         </section>
-      )}
+        );
+      })()}
 
       <RequestDetailDialog
         request={activeDetailRequest}
@@ -1993,6 +1998,7 @@ export function ReviewRequestsManager() {
           if (!open) setConvertTarget(null);
         }}
         onConverted={(orderId) => {
+          notifyAdminCountsChanged();
           router.push(`/admin/ordenes/${orderId}`);
         }}
       />

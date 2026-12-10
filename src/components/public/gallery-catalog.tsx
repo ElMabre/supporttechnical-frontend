@@ -30,9 +30,14 @@ export function GalleryCatalog({ initialCases }: GalleryCatalogProps) {
   React.useEffect(() => {
     let active = true;
     const sync = () => {
-      void apiClient.public.getGallery().then((nextCases) => {
-        if (active) setCases(nextCases);
-      });
+      void apiClient.public
+        .getGallery()
+        .then((nextCases) => {
+          if (active) setCases(nextCases);
+        })
+        .catch(() => {
+          // Mantener galería SSR inicial si falla la red
+        });
     };
 
     sync();

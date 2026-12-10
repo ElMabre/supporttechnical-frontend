@@ -8,7 +8,9 @@ export interface ZipEntryInput {
   afterBytes: Uint8Array;
   afterExt: string;
   squareComparisonBytes: Uint8Array;
+  squareExt?: string;
   portraitComparisonBytes: Uint8Array;
+  portraitExt?: string;
   captionText: string;
 }
 
@@ -113,12 +115,14 @@ export function buildSocialPackZipEntries(
   const safeCode = sanitizeSegment(input.orderCode) || "orden";
   const beforeExt = sanitizeExtension(input.beforeExt);
   const afterExt = sanitizeExtension(input.afterExt);
+  const squareExt = sanitizeExtension(input.squareExt ?? "png");
+  const portraitExt = sanitizeExtension(input.portraitExt ?? "png");
 
   return {
     [`${safeCode}-antes.${beforeExt}`]: input.beforeBytes,
     [`${safeCode}-despues.${afterExt}`]: input.afterBytes,
-    [`${safeCode}-comparativo-1x1.png`]: input.squareComparisonBytes,
-    [`${safeCode}-comparativo-4x5.png`]: input.portraitComparisonBytes,
+    [`${safeCode}-comparativo-1x1.${squareExt}`]: input.squareComparisonBytes,
+    [`${safeCode}-comparativo-4x5.${portraitExt}`]: input.portraitComparisonBytes,
     "caption.txt": strToU8(input.captionText),
   };
 }

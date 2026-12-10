@@ -3,15 +3,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GalleryDetailView } from "@/components/public/gallery-detail-view";
-import { API_MODE, apiClient } from "@/lib/api/client";
-import type { PublicGalleryCaseDto } from "@/lib/api/types";
+import { API_MODE } from "@/lib/api/client";
+import {
+  fetchPublicGalleryBySlugServer,
+  fetchPublicGalleryServer,
+  fetchPublicSiteSettingsServer,
+} from "@/lib/api/public-server";
 
 interface GalleryDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const cases = await apiClient.public.getGallery();
+  const cases = await fetchPublicGalleryServer();
   return cases.map((item) => ({ slug: item.slug }));
 }
 
@@ -19,22 +23,21 @@ export async function generateMetadata({
   params,
 }: GalleryDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const galleryCase = await apiClient.public.getGalleryBySlug(slug);
-    return {
-      title: galleryCase.publicTitle,
-      description: galleryCase.technicalSummary,
-      openGraph: {
-        title: `${galleryCase.publicTitle} | Galería SupportTechnical`,
-        description: galleryCase.technicalSummary,
-        images: [{ url: galleryCase.coverAfterPhoto.secureUrl }],
-      },
-    };
-  } catch {
+  const galleryCase = await fetchPublicGalleryBySlugServer(slug);
+  if (!galleryCase) {
     return {
       title: "Caso no encontrado",
     };
   }
+  return {
+    title: galleryCase.publicTitle,
+    description: galleryCase.technicalSummary,
+    openGraph: {
+      title: `${galleryCase.publicTitle} | Galería SupportTechnical`,
+      description: galleryCase.technicalSummary,
+      images: [{ url: galleryCase.coverAfterPhoto.secureUrl }],
+    },
+  };
 }
 
 function GalleryDetailSkeleton() {
@@ -63,16 +66,14 @@ async function GalleryDetailContent({
 }) {
   const { slug } = await params;
 
-  let galleryCase: PublicGalleryCaseDto | null = null;
-  try {
-    galleryCase = await apiClient.public.getGalleryBySlug(slug);
-  } catch {
-    if (API_MODE === "http") {
-      notFound();
-    }
-  }
+  const [galleryCase, settings] = await Promise.all([
+    fetchPublicGalleryBySlugServer(slug),
+    fetchPublicSiteSettingsServer(),
+  ]);
 
-  const settings = await apiClient.public.getSiteSettings();
+  if (!galleryCase && API_MODE === "http") {
+    notFound();
+  }
 
   return (
     <GalleryDetailView

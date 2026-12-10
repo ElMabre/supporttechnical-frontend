@@ -48,40 +48,133 @@ import {
   type UpdateSiteSettingsPayload,
 } from "./types.ts";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+const DEFAULT_API_BASE_URL = "http://localhost:3001/api/v1";
+
+const SKIP_REFRESH_PATHS = new Set([
+  "/auth/login",
+  "/auth/refresh",
+  "/auth/logout",
+]);
+
+type AuthExpiredListener = () => void;
+
+const authExpiredListeners = new Set<AuthExpiredListener>();
+let inFlightRefresh: Promise<boolean> | null = null;
+
+export function getApiBaseUrl(): string {
+  return (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL).replace(
+    /\/+$/,
+    ""
+  );
+}
+
+/**
+ * Permite que AdminSessionProvider reaccione a sesiones expiradas cuando un 401
+ * no logra renovarse vía POST /api/v1/auth/refresh.
+ */
+export function subscribeHttpAuthExpired(
+  listener: AuthExpiredListener
+): () => void {
+  authExpiredListeners.add(listener);
+  return () => {
+    authExpiredListeners.delete(listener);
+  };
+}
+
+function notifyHttpAuthExpired(): void {
+  for (const listener of [...authExpiredListeners]) {
+    try {
+      listener();
+    } catch {
+      // Aislar errores de suscriptores individuales
+    }
+  }
+}
+
+export function resetHttpClientStateForTests(): void {
+  inFlightRefresh = null;
+  authExpiredListeners.clear();
+}
+
+function shouldAttemptRefresh(path: string): boolean {
+  const pathOnly = path.split("?")[0] ?? path;
+  if (pathOnly.startsWith("/public/")) return false;
+  return !SKIP_REFRESH_PATHS.has(pathOnly);
+}
+
+async function refreshSessionOnce(): Promise<boolean> {
+  if (inFlightRefresh) {
+    return inFlightRefresh;
+  }
+
+  inFlightRefresh = (async () => {
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+      });
+      return response.ok;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
+async function parseErrorResponse(response: Response): Promise<ApiError> {
+  let message = `Error HTTP ${response.status}`;
+  let code: string | undefined;
+  try {
+    const body = (await response.json()) as {
+      message?: string | string[];
+      code?: string;
+    };
+    if (Array.isArray(body.message)) {
+      message = body.message.join(". ");
+    } else if (body.message) {
+      message = body.message;
+    }
+    code = body.code;
+  } catch {
+    // Respuesta sin JSON estructurado
+  }
+  return new ApiError(response.status, message, code);
+}
 
 async function request<T>(
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  retried = false
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const headers = new Headers(init.headers ?? undefined);
+  if (init.body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const isBrowser = typeof window !== "undefined";
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
+    headers,
+    ...(isBrowser && init.cache === undefined ? { cache: "no-store" } : {}),
   });
 
-  if (!response.ok) {
-    let message = `Error HTTP ${response.status}`;
-    let code: string | undefined;
-    try {
-      const body = (await response.json()) as {
-        message?: string | string[];
-        code?: string;
-      };
-      if (Array.isArray(body.message)) {
-        message = body.message.join(". ");
-      } else if (body.message) {
-        message = body.message;
+  if (response.status === 401 && shouldAttemptRefresh(path)) {
+    if (!retried) {
+      const refreshed = await refreshSessionOnce();
+      if (refreshed) {
+        return request<T>(path, init, true);
       }
-      code = body.code;
-    } catch {
-      // Respuesta sin JSON estructurado
     }
-    throw new ApiError(response.status, message, code);
+    notifyHttpAuthExpired();
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
   }
 
   if (response.status === 204) {

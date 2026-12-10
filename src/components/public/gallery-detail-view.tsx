@@ -52,12 +52,16 @@ export function GalleryDetailView({
       void Promise.all([
         apiClient.public.getGalleryBySlug(slug).catch(() => null),
         apiClient.public.getSiteSettings(),
-      ]).then(([nextCase, nextSettings]) => {
-        if (!active) return;
-        setSyncedCase(nextCase);
-        setHasSynced(true);
-        setSettings(nextSettings);
-      });
+      ])
+        .then(([nextCase, nextSettings]) => {
+          if (!active) return;
+          setSyncedCase(nextCase);
+          setHasSynced(true);
+          setSettings(nextSettings);
+        })
+        .catch(() => {
+          // Mantener caso SSR inicial si falla la red
+        });
     };
 
     sync();

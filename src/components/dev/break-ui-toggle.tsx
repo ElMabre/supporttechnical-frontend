@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { API_MODE } from "@/lib/api/client";
 import {
   createBreakUiDataset,
   resolveBreakUiDatasetMode,
@@ -29,12 +30,17 @@ export function BreakUiToggle() {
   const mode = resolveBreakUiDatasetMode(searchParams.get("data"));
 
   React.useEffect(() => {
+    if (API_MODE === "http") return;
     if (mode === "demo") {
       setMockDatasetOverride(null);
     } else {
       setMockDatasetOverride(createBreakUiDataset(mode));
     }
   }, [mode]);
+
+  if (API_MODE === "http") {
+    return null;
+  }
 
   const handleSelect = (nextMode: BreakUiDatasetMode) => {
     const params = new URLSearchParams(searchParams.toString());

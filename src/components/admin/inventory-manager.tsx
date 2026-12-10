@@ -1251,94 +1251,103 @@ export function InventoryManager() {
       </div>
 
       {/* Tabla desktop (>= 768px) y tarjetas operativas móvil (< 768px) */}
-      {loadError ? (
-        <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
-          <EmptyState
-            icon={<CubeIcon size={22} aria-hidden="true" />}
-            title="Error al cargar el inventario"
-            description="No se pudo obtener el listado de ítems. Intenta recargar."
-            action={
-              <Button
-                variant="outline"
-                size="sm"
-                className="min-h-11 md:min-h-9"
-                onClick={loadInventory}
-              >
-                Reintentar
-              </Button>
-            }
-          />
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
-          <EmptyState
-            icon={<CubeIcon size={22} aria-hidden="true" />}
-            title={
-              items.length === 0
-                ? "Aún no hay ítems en inventario"
-                : "Sin coincidencias en el inventario"
-            }
-            description={
-              items.length === 0
-                ? "Registra repuestos o consumibles del taller para descontarlos en tus Órdenes de Servicio."
-                : "Ajusta el texto de búsqueda o los filtros de categoría."
-            }
-            action={
-              items.length === 0 ? (
-                <Button
-                  size="sm"
-                  className="min-h-11 md:min-h-9"
-                  onClick={() => setItemDialog({ open: true, item: null })}
-                >
-                  <PlusIcon size={15} weight="bold" aria-hidden="true" />
-                  Nuevo Ítem
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="min-h-11 md:min-h-9"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("ALL");
-                    setShowInactive(false);
-                  }}
-                >
-                  Limpiar filtros
-                </Button>
-              )
-            }
-          />
-        </div>
-      ) : (
-        <section className="overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]">
-          {/* Escritorio (>= 768px) */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-left text-[13px]">
-              <thead>
-                <tr className="border-b border-border bg-muted text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                  <th scope="col" className="px-4 py-2.5">
-                    SKU
-                  </th>
-                  <th scope="col" className="px-3 py-2.5">
-                    Ítem / Categoría
-                  </th>
-                  <th scope="col" className="px-3 py-2.5 text-right">
-                    Stock
-                  </th>
-                  <th scope="col" className="px-3 py-2.5 text-right">
-                    Costo unit.
-                  </th>
-                  <th scope="col" className="px-3 py-2.5 text-right">
-                    Precio ref.
-                  </th>
-                  <th scope="col" className="px-4 py-2.5 text-right">
-                    Movimientos y acciones
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {paginateItems(filteredItems, page, 20).items.map((item) => (
+      {(() => {
+        const pagedInventory = paginateItems(filteredItems, page, 20);
+        if (loadError) {
+          return (
+            <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
+              <EmptyState
+                icon={<CubeIcon size={22} aria-hidden="true" />}
+                title="Error al cargar el inventario"
+                description="No se pudo obtener el listado de ítems. Intenta recargar."
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11 md:min-h-9"
+                    onClick={loadInventory}
+                  >
+                    Reintentar
+                  </Button>
+                }
+              />
+            </div>
+          );
+        }
+        if (filteredItems.length === 0) {
+          return (
+            <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-xs)]">
+              <EmptyState
+                icon={<CubeIcon size={22} aria-hidden="true" />}
+                title={
+                  items.length === 0
+                    ? "Aún no hay ítems en inventario"
+                    : "Sin coincidencias en el inventario"
+                }
+                description={
+                  items.length === 0
+                    ? "Registra repuestos o consumibles del taller para descontarlos en tus Órdenes de Servicio."
+                    : "Ajusta el texto de búsqueda o los filtros de categoría."
+                }
+                action={
+                  items.length === 0 ? (
+                    <Button
+                      size="sm"
+                      className="min-h-11 md:min-h-9"
+                      onClick={() => setItemDialog({ open: true, item: null })}
+                    >
+                      <PlusIcon size={15} weight="bold" aria-hidden="true" />
+                      Nuevo Ítem
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 md:min-h-9"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSelectedCategory("ALL");
+                        setShowInactive(false);
+                        setPage(1);
+                      }}
+                    >
+                      Limpiar filtros
+                    </Button>
+                  )
+                }
+              />
+            </div>
+          );
+        }
+        return (
+          <section className="overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]">
+            {/* Escritorio (>= 768px) */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-border bg-muted text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    <th scope="col" className="px-4 py-2.5">
+                      SKU
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">
+                      Ítem / Categoría
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-right">
+                      Stock
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-right">
+                      Costo unit.
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-right">
+                      Precio ref.
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 text-right">
+                      Movimientos y acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {pagedInventory.items.map((item) => (
                   <tr
                     key={item.id}
                     className={cn(
@@ -1472,7 +1481,7 @@ export function InventoryManager() {
 
           {/* Móvil (< 768px): Tarjetas operativas compactas con áreas táctiles >= 44×44px */}
           <ul className="divide-y divide-border md:hidden">
-            {paginateItems(filteredItems, page, 20).items.map((item) => (
+            {pagedInventory.items.map((item) => (
               <li
                 key={item.id}
                 className={cn("space-y-3 p-4", !item.isActive && "opacity-70")}
@@ -1591,23 +1600,19 @@ export function InventoryManager() {
             ))}
           </ul>
 
-          {(() => {
-            const paged = paginateItems(filteredItems, page, 20);
-            return (
-              <ListPagination
-                currentPage={paged.currentPage}
-                totalPages={paged.totalPages}
-                startIndex={paged.startIndex}
-                endIndex={paged.endIndex}
-                total={paged.total}
-                singularLabel="ítem"
-                pluralLabel="ítems"
-                onPageChange={setPage}
-              />
-            );
-          })()}
+          <ListPagination
+            currentPage={pagedInventory.currentPage}
+            totalPages={pagedInventory.totalPages}
+            startIndex={pagedInventory.startIndex}
+            endIndex={pagedInventory.endIndex}
+            total={pagedInventory.total}
+            singularLabel="ítem"
+            pluralLabel="ítems"
+            onPageChange={setPage}
+          />
         </section>
-      )}
+        );
+      })()}
 
       <InventoryItemDialog
         item={itemDialog.item}

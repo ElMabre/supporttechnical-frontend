@@ -42,7 +42,7 @@ import {
   type GalleryCaseFormErrors,
 } from "@/lib/admin/hito4b-helpers";
 import { getFirstInvalidFieldId } from "@/lib/auth/admin-session-core";
-import { apiClient } from "@/lib/api/client";
+import { API_MODE, apiClient } from "@/lib/api/client";
 import { subscribeMockStore } from "@/lib/api/mock-store";
 import {
   ApiError,
@@ -201,6 +201,9 @@ function TabSocialGalleryInner({
   const [captionText, setCaptionText] = React.useState(defaultCaption);
   const [copiedCaption, setCopiedCaption] = React.useState(false);
   const [exportingKey, setExportingKey] = React.useState<string | null>(null);
+  const [cloudinaryNotice, setCloudinaryNotice] = React.useState<string | null>(
+    null
+  );
 
   // Resolver fotos activas con fallback seguro si alguna foto fue eliminada
   const activeBeforePhoto =
@@ -342,23 +345,67 @@ function TabSocialGalleryInner({
   const handleDownloadComparison = async (ratio: SocialAspectRatio) => {
     const key = `comp-${ratio}`;
     setExportingKey(key);
+    setCloudinaryNotice(null);
     try {
+      const suffix = ratio === "1:1" ? "1x1" : "4x5";
+
+      if (API_MODE === "http") {
+        const packMeta = await apiClient.admin.orders.generateSocialPack(
+          order.id,
+          {
+            beforePhotoId: activeBeforePhoto.id,
+            afterPhotoId: activeAfterPhoto.id,
+            includeWatermark,
+          }
+        );
+        const comparisonUrl =
+          ratio === "1:1"
+            ? packMeta.squareComparisonUrl
+            : packMeta.portraitComparisonUrl;
+
+        try {
+          const { bytes, mimeType } = await fetchImageBytes(comparisonUrl);
+          const ext = inferFileExtension(comparisonUrl, mimeType);
+          const filename = `${packMeta.orderCode || order.code}-comparativo-${suffix}.${ext}`;
+          triggerBlobDownload(
+            new Blob([bytes as BlobPart], {
+              type: mimeType || "image/jpeg",
+            }),
+            filename
+          );
+          toast.success(`Comparativo ${ratio} descargado (${filename}).`);
+          return;
+        } catch {
+          // Si la foto pertenece al seed local (/mock-media/*.svg) y no existe en Cloudinary,
+          // renderiza la composición localmente como fallback sin romper la descarga.
+        }
+      }
+
       const blob = await renderComparisonImageBlob({
         beforeUrl: activeBeforePhoto.secureUrl,
         afterUrl: activeAfterPhoto.secureUrl,
         ratio,
         watermarkText: includeWatermark ? watermarkText : null,
       });
-      const suffix = ratio === "1:1" ? "1x1" : "4x5";
       const filename = `${order.code}-comparativo-${suffix}.png`;
       triggerBlobDownload(blob, filename);
       toast.success(`Comparativo ${ratio} descargado (${filename}).`);
     } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "No se pudo generar la composición comparativa."
-      );
+      if (
+        err instanceof ApiError &&
+        (err.status === 503 || err.code === "CLOUDINARY_NOT_CONFIGURED")
+      ) {
+        setCloudinaryNotice(err.message);
+        toast.error(err.message);
+      } else {
+        toast.error(
+          err instanceof ApiError
+            ? err.message
+            : err instanceof Error
+              ? err.message
+              : "No se pudo generar la composición comparativa."
+        );
+      }
     } finally {
       setExportingKey(null);
     }
@@ -366,6 +413,7 @@ function TabSocialGalleryInner({
 
   const handleDownloadFullZip = async () => {
     setExportingKey("full-zip");
+    setCloudinaryNotice(null);
     try {
       // Respeta el contrato REST POST /api/v1/admin/orders/:id/social-pack
       const packMeta = await apiClient.admin.orders.generateSocialPack(
@@ -381,43 +429,123 @@ function TabSocialGalleryInner({
         ? packMeta.watermarkText ?? watermarkText
         : null;
 
-      const [beforeData, afterData, squareBlob, portraitBlob] =
-        await Promise.all([
-          fetchImageBytes(activeBeforePhoto.secureUrl),
-          fetchImageBytes(activeAfterPhoto.secureUrl),
-          renderComparisonImageBlob({
-            beforeUrl: activeBeforePhoto.secureUrl,
-            afterUrl: activeAfterPhoto.secureUrl,
-            ratio: "1:1",
-            watermarkText: resolvedWatermark,
-          }),
-          renderComparisonImageBlob({
-            beforeUrl: activeBeforePhoto.secureUrl,
-            afterUrl: activeAfterPhoto.secureUrl,
-            ratio: "4:5",
-            watermarkText: resolvedWatermark,
-          }),
-        ]);
+      let beforeBytes: Uint8Array;
+      let beforeExt: string;
+      let afterBytes: Uint8Array;
+      let afterExt: string;
+      let squareComparisonBytes: Uint8Array;
+      let squareExt = "png";
+      let portraitComparisonBytes: Uint8Array;
+      let portraitExt = "png";
 
-      const [squareBuf, portraitBuf] = await Promise.all([
-        squareBlob.arrayBuffer(),
-        portraitBlob.arrayBuffer(),
-      ]);
+      if (API_MODE === "http") {
+        try {
+          const [beforeData, afterData, squareData, portraitData] =
+            await Promise.all([
+              fetchImageBytes(packMeta.beforeUrl),
+              fetchImageBytes(packMeta.afterUrl),
+              fetchImageBytes(packMeta.squareComparisonUrl),
+              fetchImageBytes(packMeta.portraitComparisonUrl),
+            ]);
+          beforeBytes = beforeData.bytes;
+          beforeExt = inferFileExtension(
+            packMeta.beforeUrl,
+            beforeData.mimeType
+          );
+          afterBytes = afterData.bytes;
+          afterExt = inferFileExtension(packMeta.afterUrl, afterData.mimeType);
+          squareComparisonBytes = squareData.bytes;
+          squareExt = inferFileExtension(
+            packMeta.squareComparisonUrl,
+            squareData.mimeType
+          );
+          portraitComparisonBytes = portraitData.bytes;
+          portraitExt = inferFileExtension(
+            packMeta.portraitComparisonUrl,
+            portraitData.mimeType
+          );
+        } catch {
+          // Fallback local para fotos de ejemplo locales (/mock-media/*.svg) sin asset remoto en Cloudinary
+          const [beforeData, afterData, squareBlob, portraitBlob] =
+            await Promise.all([
+              fetchImageBytes(activeBeforePhoto.secureUrl),
+              fetchImageBytes(activeAfterPhoto.secureUrl),
+              renderComparisonImageBlob({
+                beforeUrl: activeBeforePhoto.secureUrl,
+                afterUrl: activeAfterPhoto.secureUrl,
+                ratio: "1:1",
+                watermarkText: resolvedWatermark,
+              }),
+              renderComparisonImageBlob({
+                beforeUrl: activeBeforePhoto.secureUrl,
+                afterUrl: activeAfterPhoto.secureUrl,
+                ratio: "4:5",
+                watermarkText: resolvedWatermark,
+              }),
+            ]);
+          const [squareBuf, portraitBuf] = await Promise.all([
+            squareBlob.arrayBuffer(),
+            portraitBlob.arrayBuffer(),
+          ]);
+          beforeBytes = beforeData.bytes;
+          beforeExt = inferFileExtension(
+            activeBeforePhoto.secureUrl,
+            beforeData.mimeType
+          );
+          afterBytes = afterData.bytes;
+          afterExt = inferFileExtension(
+            activeAfterPhoto.secureUrl,
+            afterData.mimeType
+          );
+          squareComparisonBytes = new Uint8Array(squareBuf);
+          portraitComparisonBytes = new Uint8Array(portraitBuf);
+        }
+      } else {
+        const [beforeData, afterData, squareBlob, portraitBlob] =
+          await Promise.all([
+            fetchImageBytes(activeBeforePhoto.secureUrl),
+            fetchImageBytes(activeAfterPhoto.secureUrl),
+            renderComparisonImageBlob({
+              beforeUrl: activeBeforePhoto.secureUrl,
+              afterUrl: activeAfterPhoto.secureUrl,
+              ratio: "1:1",
+              watermarkText: resolvedWatermark,
+            }),
+            renderComparisonImageBlob({
+              beforeUrl: activeBeforePhoto.secureUrl,
+              afterUrl: activeAfterPhoto.secureUrl,
+              ratio: "4:5",
+              watermarkText: resolvedWatermark,
+            }),
+          ]);
+        const [squareBuf, portraitBuf] = await Promise.all([
+          squareBlob.arrayBuffer(),
+          portraitBlob.arrayBuffer(),
+        ]);
+        beforeBytes = beforeData.bytes;
+        beforeExt = inferFileExtension(
+          activeBeforePhoto.secureUrl,
+          beforeData.mimeType
+        );
+        afterBytes = afterData.bytes;
+        afterExt = inferFileExtension(
+          activeAfterPhoto.secureUrl,
+          afterData.mimeType
+        );
+        squareComparisonBytes = new Uint8Array(squareBuf);
+        portraitComparisonBytes = new Uint8Array(portraitBuf);
+      }
 
       const entries = buildSocialPackZipEntries({
         orderCode: packMeta.orderCode || order.code,
-        beforeBytes: beforeData.bytes,
-        beforeExt: inferFileExtension(
-          activeBeforePhoto.secureUrl,
-          beforeData.mimeType
-        ),
-        afterBytes: afterData.bytes,
-        afterExt: inferFileExtension(
-          activeAfterPhoto.secureUrl,
-          afterData.mimeType
-        ),
-        squareComparisonBytes: new Uint8Array(squareBuf),
-        portraitComparisonBytes: new Uint8Array(portraitBuf),
+        beforeBytes,
+        beforeExt,
+        afterBytes,
+        afterExt,
+        squareComparisonBytes,
+        squareExt,
+        portraitComparisonBytes,
+        portraitExt,
         captionText: captionText.trim() || packMeta.suggestedCaption,
       });
 
@@ -429,13 +557,21 @@ function TabSocialGalleryInner({
       );
       toast.success(`Paquete para redes descargado (${filename}).`);
     } catch (err) {
-      toast.error(
-        err instanceof ApiError
-          ? err.message
-          : err instanceof Error
+      if (
+        err instanceof ApiError &&
+        (err.status === 503 || err.code === "CLOUDINARY_NOT_CONFIGURED")
+      ) {
+        setCloudinaryNotice(err.message);
+        toast.error(err.message);
+      } else {
+        toast.error(
+          err instanceof ApiError
             ? err.message
-            : "No fue posible generar el paquete .zip para redes."
-      );
+            : err instanceof Error
+              ? err.message
+              : "No fue posible generar el paquete .zip para redes."
+        );
+      }
     } finally {
       setExportingKey(null);
     }
@@ -469,6 +605,27 @@ function TabSocialGalleryInner({
               : "Descargar paquete (.zip)"}
           </Button>
         </div>
+
+        {/* Aviso si Cloudinary no está configurado (503 CLOUDINARY_NOT_CONFIGURED) */}
+        {cloudinaryNotice ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-[#FCD34D] bg-[#FEF3C7] px-3.5 py-2.5 text-xs text-[#92400E]"
+          >
+            <WarningCircleIcon
+              size={16}
+              weight="fill"
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                Cloudinary no configurado en el backend
+              </p>
+              <p className="leading-relaxed">{cloudinaryNotice}</p>
+            </div>
+          </div>
+        ) : null}
 
         {/* Selectores de par Antes y Después */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

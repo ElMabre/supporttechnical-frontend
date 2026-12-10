@@ -466,6 +466,7 @@ export function TabParts({
         }
       );
       onOrderUpdated(updated);
+      loadInventory();
       setRemoveTarget(null);
       setNonRecoverable(false);
       toast.success(
@@ -688,7 +689,10 @@ export function TabParts({
         inventoryItems={inventoryItems}
         open={addModal.open}
         onOpenChange={(open) => setAddModal((prev) => ({ ...prev, open }))}
-        onOrderUpdated={onOrderUpdated}
+        onOrderUpdated={(updated) => {
+          onOrderUpdated(updated);
+          loadInventory();
+        }}
       />
 
       <AlertDialog

@@ -346,6 +346,8 @@ export function ClientsManager() {
     return <ClientsManagerSkeleton />;
   }
 
+  const pagedClients = paginateItems(clients, page, 20);
+
   return (
     <div className="space-y-4">
       {/* Barra de búsqueda y CTA */}
@@ -444,7 +446,7 @@ export function ClientsManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {paginateItems(clients, page, 20).items.map((client) => {
+                {pagedClients.items.map((client) => {
                   const whatsappHref = buildWhatsappUrl(
                     client.phone,
                     `Hola ${client.fullName}, te escribimos desde SupportTechnical.`
@@ -560,7 +562,7 @@ export function ClientsManager() {
 
           {/* MÓVIL (< 768px): Tarjetas operativas */}
           <ul className="divide-y divide-border md:hidden">
-            {paginateItems(clients, page, 20).items.map((client) => (
+            {pagedClients.items.map((client) => (
               <li key={client.id}>
                 <Link
                   href={`/admin/clientes/${client.id}`}
@@ -615,21 +617,16 @@ export function ClientsManager() {
             ))}
           </ul>
 
-          {(() => {
-            const paged = paginateItems(clients, page, 20);
-            return (
-              <ListPagination
-                currentPage={paged.currentPage}
-                totalPages={paged.totalPages}
-                startIndex={paged.startIndex}
-                endIndex={paged.endIndex}
-                total={paged.total}
-                singularLabel="cliente"
-                pluralLabel="clientes"
-                onPageChange={setPage}
-              />
-            );
-          })()}
+          <ListPagination
+            currentPage={pagedClients.currentPage}
+            totalPages={pagedClients.totalPages}
+            startIndex={pagedClients.startIndex}
+            endIndex={pagedClients.endIndex}
+            total={pagedClients.total}
+            singularLabel="cliente"
+            pluralLabel="clientes"
+            onPageChange={setPage}
+          />
         </section>
       )}
 

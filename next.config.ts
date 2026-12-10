@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+    optimizePackageImports: ["@phosphor-icons/react"],
   },
   images: {
     unoptimized: true,

@@ -48,6 +48,7 @@ import {
   resolveAdminPageTitle,
   type AdminNavKey,
 } from "@/lib/admin/admin-nav";
+import { subscribeAdminCountsChanged } from "@/lib/admin/admin-sync";
 import { useAdminSession } from "@/lib/auth/admin-session";
 import {
   getFirstInvalidFieldId,
@@ -358,10 +359,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     };
 
     loadCounts();
-    const unsubscribe = subscribeMockStore(loadCounts);
+    const unsubscribeMock = subscribeMockStore(loadCounts);
+    const unsubscribeCounts = subscribeAdminCountsChanged(loadCounts);
     return () => {
       active = false;
-      unsubscribe();
+      unsubscribeMock();
+      unsubscribeCounts();
     };
   }, [pathname]);
 

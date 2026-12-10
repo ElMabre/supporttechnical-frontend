@@ -71,12 +71,16 @@ export function HomeSections({
         apiClient.public.getSiteSettings(),
         apiClient.public.getServices(),
         apiClient.public.getGallery(),
-      ]).then(([nextSettings, nextServices, nextGallery]) => {
-        if (!active) return;
-        setSettings(nextSettings);
-        setServices(nextServices);
-        setGallery(nextGallery);
-      });
+      ])
+        .then(([nextSettings, nextServices, nextGallery]) => {
+          if (!active) return;
+          setSettings(nextSettings);
+          setServices(nextServices);
+          setGallery(nextGallery);
+        })
+        .catch(() => {
+          // Mantener snapshot SSR inicial si falla la red
+        });
     };
 
     sync();

@@ -288,3 +288,81 @@ test("CMS servicios highlights y FAQ isActive se propagan al Sitio Público vía
     resetMockStore();
   }
 });
+
+test("subscribeMockStore deduplica listeners globales y dispara exactamente 1 vez por mutación en navegador", async () => {
+  resetMockStore();
+
+  const eventMap = new Map<string, Set<(ev: Event) => void>>();
+  const fakeWindow = {
+    addEventListener(type: string, fn: (ev: Event) => void) {
+      let set = eventMap.get(type);
+      if (!set) {
+        set = new Set();
+        eventMap.set(type, set);
+      }
+      set.add(fn);
+    },
+    removeEventListener(type: string, fn: (ev: Event) => void) {
+      eventMap.get(type)?.delete(fn);
+    },
+    dispatchEvent(ev: Event) {
+      const set = eventMap.get(ev.type);
+      if (set) {
+        for (const fn of [...set]) fn(ev);
+      }
+      return true;
+    },
+  };
+
+  const originalWindow = globalThis.window;
+  Object.defineProperty(globalThis, "window", {
+    value: fakeWindow,
+    configurable: true,
+    writable: true,
+  });
+
+  let countA = 0;
+  let countB = 0;
+  let externalEvents = 0;
+  const externalListener = () => {
+    externalEvents += 1;
+  };
+  fakeWindow.addEventListener("st-mock-db-updated", externalListener);
+
+  const unsubA = subscribeMockStore(() => {
+    countA += 1;
+  });
+  const unsubB = subscribeMockStore(() => {
+    countB += 1;
+  });
+
+  try {
+    // Debe existir solo 1 listener global del store para st-mock-db-updated (+1 externo)
+    assert.equal(eventMap.get("st-mock-db-updated")?.size, 2);
+    assert.equal(eventMap.get("storage")?.size, 1);
+
+    await mockApi.admin.siteSettings.update({
+      watermarkText: "supporttechnical.cl",
+    });
+
+    assert.equal(countA, 1);
+    assert.equal(countB, 1);
+    assert.equal(externalEvents, 1);
+  } finally {
+    unsubA();
+    unsubB();
+    fakeWindow.removeEventListener("st-mock-db-updated", externalListener);
+    assert.equal(eventMap.get("st-mock-db-updated")?.size ?? 0, 0);
+    assert.equal(eventMap.get("storage")?.size ?? 0, 0);
+    if (originalWindow === undefined) {
+      Reflect.deleteProperty(globalThis, "window");
+    } else {
+      Object.defineProperty(globalThis, "window", {
+        value: originalWindow,
+        configurable: true,
+        writable: true,
+      });
+    }
+    resetMockStore();
+  }
+});

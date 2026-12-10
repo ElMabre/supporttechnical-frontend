@@ -66,9 +66,41 @@ export const MOCK_SYNC_EVENT = "st-mock-db-updated";
 type StoreListener = () => void;
 
 const listeners = new Set<StoreListener>();
+let windowSyncBound = false;
 let memoryDb: MockDatabaseState | null = null;
 let idCounter = 1000;
 let activeOverrideState: MockDatabaseState | null = null;
+
+function emitToSubscribers(): void {
+  for (const listener of [...listeners]) {
+    listener();
+  }
+}
+
+const handleGlobalCustomSync = () => {
+  emitToSubscribers();
+};
+
+const handleGlobalStorageSync = (event: StorageEvent) => {
+  if (event.key === MOCK_STORAGE_KEY) {
+    memoryDb = null;
+    emitToSubscribers();
+  }
+};
+
+function bindGlobalWindowSync(): void {
+  if (windowSyncBound || typeof window === "undefined") return;
+  window.addEventListener(MOCK_SYNC_EVENT, handleGlobalCustomSync);
+  window.addEventListener("storage", handleGlobalStorageSync);
+  windowSyncBound = true;
+}
+
+function unbindGlobalWindowSync(): void {
+  if (!windowSyncBound || typeof window === "undefined") return;
+  window.removeEventListener(MOCK_SYNC_EVENT, handleGlobalCustomSync);
+  window.removeEventListener("storage", handleGlobalStorageSync);
+  windowSyncBound = false;
+}
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -143,12 +175,16 @@ function readDb(): MockDatabaseState {
 }
 
 function notifyListeners(): void {
-  for (const listener of listeners) {
-    listener();
-  }
   if (typeof window !== "undefined") {
+    // Dispara el CustomEvent una única vez; el listener singleton de ventana notifica
+    // exactamente una vez a todos los suscriptores registrados y a oyentes externos.
     window.dispatchEvent(new CustomEvent(MOCK_SYNC_EVENT));
+    if (!windowSyncBound && listeners.size > 0) {
+      emitToSubscribers();
+    }
+    return;
   }
+  emitToSubscribers();
 }
 
 function persistDb(db: MockDatabaseState): void {
@@ -170,29 +206,17 @@ function persistDb(db: MockDatabaseState): void {
 }
 
 /**
- * Permite suscribirse a cambios del store mock (CMS ↔ Sitio Público en misma pestaña y entre pestañas).
+ * Permite suscribirse a cambios del store mock (CMS ↔ Sitio Público en misma pestaña y entre pestañas)
+ * usando un único par de listeners globales deduplicados (client-event-listeners).
  */
 export function subscribeMockStore(listener: StoreListener): () => void {
   listeners.add(listener);
-
-  const handleCustom = () => listener();
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === MOCK_STORAGE_KEY) {
-      memoryDb = null;
-      listener();
-    }
-  };
-
-  if (typeof window !== "undefined") {
-    window.addEventListener(MOCK_SYNC_EVENT, handleCustom);
-    window.addEventListener("storage", handleStorage);
-  }
+  bindGlobalWindowSync();
 
   return () => {
     listeners.delete(listener);
-    if (typeof window !== "undefined") {
-      window.removeEventListener(MOCK_SYNC_EVENT, handleCustom);
-      window.removeEventListener("storage", handleStorage);
+    if (listeners.size === 0) {
+      unbindGlobalWindowSync();
     }
   };
 }

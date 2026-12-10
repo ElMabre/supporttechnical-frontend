@@ -55,11 +55,15 @@ export function ServicesCatalog({
       void Promise.all([
         apiClient.public.getServices(),
         apiClient.public.getSiteSettings(),
-      ]).then(([nextServices, nextSettings]) => {
-        if (!active) return;
-        setServices(nextServices);
-        setSettings(nextSettings);
-      });
+      ])
+        .then(([nextServices, nextSettings]) => {
+          if (!active) return;
+          setServices(nextServices);
+          setSettings(nextSettings);
+        })
+        .catch(() => {
+          // Mantener catálogo SSR inicial si falla la red
+        });
     };
 
     sync();

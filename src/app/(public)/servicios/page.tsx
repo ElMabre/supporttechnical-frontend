@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ServicesCatalog } from "@/components/public/services-catalog";
-import { apiClient } from "@/lib/api/client";
+import {
+  fetchPublicServicesServer,
+  fetchPublicSiteSettingsServer,
+} from "@/lib/api/public-server";
 
 export const metadata: Metadata = {
   title: "Servicios Técnicos",
@@ -10,8 +13,8 @@ export const metadata: Metadata = {
 
 export default async function ServicesPage() {
   const [services, settings] = await Promise.all([
-    apiClient.public.getServices(),
-    apiClient.public.getSiteSettings(),
+    fetchPublicServicesServer(),
+    fetchPublicSiteSettingsServer(),
   ]);
 
   return (

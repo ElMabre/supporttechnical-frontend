@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/public/home-sections";
-import { apiClient } from "@/lib/api/client";
+import {
+  fetchPublicGalleryServer,
+  fetchPublicServicesServer,
+  fetchPublicSiteSettingsServer,
+} from "@/lib/api/public-server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await apiClient.public.getSiteSettings();
+  const settings = await fetchPublicSiteSettingsServer();
   const brandTitle = settings.businessName.trim() || "SupportTechnical";
   return {
     title: { absolute: brandTitle },
@@ -19,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const [siteSettings, services, gallery] = await Promise.all([
-    apiClient.public.getSiteSettings(),
-    apiClient.public.getServices(),
-    apiClient.public.getGallery(),
+    fetchPublicSiteSettingsServer(),
+    fetchPublicServicesServer(),
+    fetchPublicGalleryServer(),
   ]);
 
   return (

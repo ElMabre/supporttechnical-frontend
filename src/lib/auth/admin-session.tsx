@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { API_MODE, apiClient } from "@/lib/api/client";
+import { subscribeHttpAuthExpired } from "@/lib/api/http-client";
 import type { AdminUser } from "@/lib/api/types";
 import {
   MOCK_ADMIN_SESSION_KEY,
@@ -39,6 +40,11 @@ export function AdminSessionProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const pathnameRef = React.useRef(pathname);
+  React.useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
   const [user, setUser] = React.useState<AdminUser | null>(null);
   const [status, setStatus] = React.useState<AdminSessionStatus>("loading");
   const requestTrackerRef = React.useRef(createSessionRequestTracker());
@@ -76,12 +82,30 @@ export function AdminSessionProvider({
       }
     };
 
+    const unsubscribeAuthExpired =
+      API_MODE === "http"
+        ? subscribeHttpAuthExpired(() => {
+            requestTrackerRef.current.begin();
+            setUser(null);
+            setStatus("unauthenticated");
+            const currentPath =
+              pathnameRef.current.replace(/\/+$/, "") || "/";
+            if (
+              currentPath.startsWith("/admin") &&
+              currentPath !== "/admin/login"
+            ) {
+              router.replace("/admin/login");
+            }
+          })
+        : () => {};
+
     window.addEventListener("storage", handleStorage);
     return () => {
       active = false;
       window.removeEventListener("storage", handleStorage);
+      unsubscribeAuthExpired();
     };
-  }, [checkSession]);
+  }, [checkSession, router]);
 
   const login = React.useCallback(async (email: string, password: string) => {
     const token = requestTrackerRef.current.begin();

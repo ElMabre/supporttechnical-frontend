@@ -1,9 +1,19 @@
 import * as React from "react";
 import type { Metadata, Viewport } from "next";
+import dynamic from "next/dynamic";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { BreakUiToggle } from "@/components/dev/break-ui-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
+
+const DevBreakUiToggle =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_API_MODE !== "http"
+    ? dynamic(() =>
+        import("@/components/dev/break-ui-toggle").then(
+          (mod) => mod.BreakUiToggle
+        )
+      )
+    : null;
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -58,9 +68,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans antialiased">
         {children}
         <Toaster position="bottom-right" richColors closeButton />
-        {process.env.NODE_ENV === "development" ? (
+        {DevBreakUiToggle ? (
           <React.Suspense fallback={null}>
-            <BreakUiToggle />
+            <DevBreakUiToggle />
           </React.Suspense>
         ) : null}
       </body>

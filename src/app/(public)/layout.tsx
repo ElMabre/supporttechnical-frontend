@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { apiClient } from "@/lib/api/client";
+import { fetchPublicSiteSettingsServer } from "@/lib/api/public-server";
 import { PublicShell } from "@/components/public/public-shell";
 
 export default async function PublicLayout({
@@ -7,7 +7,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const siteSettings = await apiClient.public.getSiteSettings();
+  const siteSettings = await fetchPublicSiteSettingsServer();
 
   return (
     <PublicShell initialSettings={siteSettings}>{children}</PublicShell>
