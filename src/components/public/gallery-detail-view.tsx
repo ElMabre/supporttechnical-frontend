@@ -25,7 +25,7 @@ import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/domain/labels";
 import { formatDateCl } from "@/lib/formatters/clp";
 import {
   buildServiceWhatsappMessage,
-  buildWhatsappUrl,
+  buildWhatsAppUrl,
 } from "@/lib/formatters/whatsapp";
 import { resolveDetailSyncState } from "@/lib/public/detail-sync";
 
@@ -118,7 +118,7 @@ export function GalleryDetailView({
   const beforePhotos = publicPhotos.filter((photo) => photo.stage === "BEFORE");
   const afterPhotos = publicPhotos.filter((photo) => photo.stage === "AFTER");
 
-  const whatsappUrl = buildWhatsappUrl(
+  const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     buildServiceWhatsappMessage(
       settings.whatsappDefaultMessage,

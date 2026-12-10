@@ -27,6 +27,32 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    const portfolioHostCondition = [
+      {
+        type: "host" as const,
+        value: "portafolio.supporttechnical.cl",
+      },
+    ];
+
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: portfolioHostCondition,
+          destination: "/portafolio-wip",
+        },
+        {
+          source:
+            "/:path((?!_next(?:/|$)|api(?:/|$)|portafolio-wip(?:/|$)|brand(?:/|$)|mock-media(?:/|$)|favicon\\.ico$|icon\\.png$|robots\\.txt$|sitemap\\.xml$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|mjs|cjs|map|woff|woff2|ttf|otf|eot|txt|xml|json|webmanifest)$).*)",
+          has: portfolioHostCondition,
+          destination: "/portafolio-wip",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
 };
 
 export default nextConfig;

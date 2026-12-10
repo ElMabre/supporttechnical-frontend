@@ -39,7 +39,7 @@ import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_CATEGORY_LABELS,
 } from "@/lib/domain/labels";
-import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/formatters/whatsapp";
 import {
   buildReviewRequestPayload,
   isHomeDeliveryMode,
@@ -270,7 +270,7 @@ function ReviewRequestFormInner({
     (item) => item.isActive && item.url.trim().length > 0
   );
 
-  const generalWhatsappUrl = buildWhatsappUrl(
+  const generalWhatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     settings.whatsappDefaultMessage
   );
@@ -353,7 +353,7 @@ function ReviewRequestFormInner({
                 nativeButton={false}
                 render={
                   <a
-                    href={buildWhatsappUrl(
+                    href={buildWhatsAppUrl(
                       settings.whatsappNumber,
                       `Hola SupportTechnical, acabo de enviar una Solicitud de Revisión a nombre de ${submittedRequest.clientName} (${EQUIPMENT_CATEGORY_LABELS[submittedRequest.equipmentCategory]}). ¿Podemos coordinar por aquí?`
                     )}

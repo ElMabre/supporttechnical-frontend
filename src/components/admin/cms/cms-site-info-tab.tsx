@@ -30,6 +30,10 @@ import {
   validateSiteInfoForm,
   type SiteInfoFormErrors,
 } from "@/lib/admin/hito5-cms-helpers";
+import {
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+} from "@/lib/formatters/whatsapp";
 
 interface CmsSiteInfoTabProps {
   settings: SiteSettings;
@@ -60,10 +64,10 @@ function CmsSiteInfoInner({ settings, onRefresh }: CmsSiteInfoTabProps) {
   const [businessName, setBusinessName] = React.useState(settings.businessName);
   const [logoUrl, setLogoUrl] = React.useState(settings.logoUrl ?? "");
   const [whatsappNumber, setWhatsappNumber] = React.useState(
-    settings.whatsappNumber
+    settings.whatsappNumber || DEFAULT_WHATSAPP_NUMBER
   );
   const [whatsappDefaultMessage, setWhatsappDefaultMessage] = React.useState(
-    settings.whatsappDefaultMessage
+    settings.whatsappDefaultMessage || DEFAULT_WHATSAPP_MESSAGE
   );
   const [contactEmail, setContactEmail] = React.useState(settings.contactEmail);
   const [businessHours, setBusinessHours] = React.useState(
@@ -352,7 +356,7 @@ function CmsSiteInfoInner({ settings, onRefresh }: CmsSiteInfoTabProps) {
                 setWhatsappNumber(event.target.value);
                 setErrors((prev) => ({ ...prev, whatsappNumber: undefined }));
               }}
-              placeholder="56984123900"
+              placeholder={DEFAULT_WHATSAPP_NUMBER}
               aria-invalid={Boolean(errors.whatsappNumber)}
               disabled={saving}
               className="h-11 border-border-strong bg-background font-mono tabular-clp md:h-9 md:text-sm"
@@ -428,6 +432,7 @@ function CmsSiteInfoInner({ settings, onRefresh }: CmsSiteInfoTabProps) {
             <Input
               id="cms-wa-msg"
               value={whatsappDefaultMessage}
+              placeholder={DEFAULT_WHATSAPP_MESSAGE}
               onChange={(event) => {
                 setWhatsappDefaultMessage(event.target.value);
                 setErrors((prev) => ({
@@ -845,7 +850,7 @@ function CmsSiteInfoInner({ settings, onRefresh }: CmsSiteInfoTabProps) {
                 setPortfolioUrl(event.target.value);
                 setErrors((prev) => ({ ...prev, portfolioUrl: undefined }));
               }}
-              placeholder="https://portafolio.supporttechnical.cl"
+              placeholder="https://portafolio.supporttechnical.cl/"
               aria-invalid={Boolean(errors.portfolioUrl)}
               disabled={saving}
               className="h-11 border-border-strong bg-background font-mono md:h-9 md:text-xs"

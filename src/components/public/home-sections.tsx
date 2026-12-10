@@ -33,7 +33,8 @@ import type {
 } from "@/lib/api/types";
 import { resolveServiceHighlights } from "@/lib/admin/hito5-cms-helpers";
 import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/domain/labels";
-import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/formatters/whatsapp";
+import { DEFAULT_PORTFOLIO_URL } from "@/lib/public/seo";
 
 interface HomeSectionsProps {
   initialSettings: PublicSiteSettingsDto;
@@ -108,10 +109,11 @@ export function HomeSections({
 
   const heroCase = featuredGallery[0] ?? gallery[0] ?? null;
 
-  const generalWhatsappUrl = buildWhatsappUrl(
+  const generalWhatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     settings.whatsappDefaultMessage
   );
+  const portfolioUrl = settings.portfolioUrl?.trim() || DEFAULT_PORTFOLIO_URL;
 
   return (
     <div className="flex flex-col">
@@ -568,7 +570,7 @@ export function HomeSections({
       ) : null}
 
       {/* 6. BLOQUE PORTAFOLIO DE DESARROLLO (Superficie oscura puntual #0F172A) */}
-      {settings.portfolioSectionEnabled && settings.portfolioUrl ? (
+      {settings.portfolioSectionEnabled ? (
         <section
           id="portafolio"
           className="scroll-mt-20 mx-auto w-full max-w-6xl px-4 py-12 sm:px-5 md:px-6 lg:py-16"
@@ -599,7 +601,7 @@ export function HomeSections({
 
               <div className="shrink-0">
                 <a
-                  href={settings.portfolioUrl}
+                  href={portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-50 px-5 text-sm font-semibold text-slate-950 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-white active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#3898FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] sm:w-auto"

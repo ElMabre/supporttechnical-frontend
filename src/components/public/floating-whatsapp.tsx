@@ -1,7 +1,7 @@
 "use client";
 
 import { WhatsappBrandIcon } from "@/components/shared/brand-icons";
-import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/formatters/whatsapp";
 
 interface FloatingWhatsappButtonProps {
   whatsappNumber: string;
@@ -12,7 +12,7 @@ export function FloatingWhatsappButton({
   whatsappNumber,
   defaultMessage,
 }: FloatingWhatsappButtonProps) {
-  const href = buildWhatsappUrl(whatsappNumber, defaultMessage);
+  const href = buildWhatsAppUrl(whatsappNumber, defaultMessage);
 
   return (
     <div className="pointer-events-none fixed right-4 bottom-4 z-30 pb-[env(safe-area-inset-bottom)]">

@@ -28,7 +28,7 @@ import {
 } from "@/lib/domain/labels";
 import {
   buildServiceWhatsappMessage,
-  buildWhatsappUrl,
+  buildWhatsAppUrl,
 } from "@/lib/formatters/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -159,7 +159,7 @@ export function ServicesCatalog({
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredServices.map((service) => {
-            const serviceWaUrl = buildWhatsappUrl(
+            const serviceWaUrl = buildWhatsAppUrl(
               settings.whatsappNumber,
               buildServiceWhatsappMessage(
                 settings.whatsappDefaultMessage,

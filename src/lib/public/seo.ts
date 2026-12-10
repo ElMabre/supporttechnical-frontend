@@ -5,6 +5,8 @@ import type {
   PublicSiteSettingsDto,
 } from "../api/types.ts";
 
+export const DEFAULT_PORTFOLIO_URL = "https://portafolio.supporttechnical.cl/";
+
 export function normalizeSiteUrl(rawUrl?: string): string {
   const fallback = "https://supporttechnical.cl";
   const value = (rawUrl || fallback).trim();
@@ -18,7 +20,7 @@ export function buildRobotsConfig(rawSiteUrl?: string): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/admin/"],
+        disallow: ["/admin", "/admin/", "/portafolio-wip", "/portafolio-wip/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

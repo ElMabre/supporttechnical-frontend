@@ -1,4 +1,8 @@
 import type { MockDatabaseState } from "./types.ts";
+import {
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+} from "../formatters/whatsapp.ts";
 
 /**
  * Datos semilla realistas y 100% deterministas (fechas ISO fijas, CLP enteros sin decimales)
@@ -19,9 +23,8 @@ export function createInitialMockDatabase(): MockDatabaseState {
       businessName: "SupportTechnical",
       logoUrl: null,
       logoPublicId: null,
-      whatsappNumber: "56984123900",
-      whatsappDefaultMessage:
-        "Hola SupportTechnical, quiero consultar por una mantención o reparación.",
+      whatsappNumber: DEFAULT_WHATSAPP_NUMBER,
+      whatsappDefaultMessage: DEFAULT_WHATSAPP_MESSAGE,
       contactEmail: "contacto@supporttechnical.cl",
       businessHours: "Lunes a Viernes 09:30–19:00 · Sábados 10:00–14:00",
       locationLabel:
@@ -116,7 +119,7 @@ export function createInitialMockDatabase(): MockDatabaseState {
       portfolioTitle: "Ingeniería de Software y Desarrollo Web a Medida",
       portfolioDescription:
         "Además del taller de hardware, diseño y construyo aplicaciones web full-stack modernas con Next.js, NestJS y PostgreSQL. Revisa mis proyectos, arquitectura y experiencia técnica.",
-      portfolioUrl: "https://portafolio.supporttechnical.cl",
+      portfolioUrl: "https://portafolio.supporttechnical.cl/",
       watermarkText: "supporttechnical.cl",
       updatedAt: "2026-11-28T15:00:00.000Z",
     },

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowSquareOutIcon,
   ClockIcon,
   EnvelopeSimpleIcon,
   LockSimpleIcon,
@@ -11,7 +12,8 @@ import {
 } from "@/components/shared/brand-icons";
 import { BrandLogo, formatBrandDomain } from "@/components/shared/brand-logo";
 import type { PublicSiteSettingsDto } from "@/lib/api/types";
-import { buildWhatsappUrl } from "@/lib/formatters/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/formatters/whatsapp";
+import { DEFAULT_PORTFOLIO_URL } from "@/lib/public/seo";
 
 interface PublicFooterProps {
   settings: PublicSiteSettingsDto;
@@ -21,10 +23,11 @@ export function PublicFooter({ settings }: PublicFooterProps) {
   const activeSocialLinks = settings.socialLinks.filter(
     (item) => item.isActive && item.url.trim().length > 0
   );
-  const whatsappUrl = buildWhatsappUrl(
+  const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     settings.whatsappDefaultMessage
   );
+  const portfolioUrl = settings.portfolioUrl?.trim() || DEFAULT_PORTFOLIO_URL;
 
   return (
     <footer className="border-t border-slate-800 bg-[#0F172A] text-slate-100">
@@ -125,14 +128,21 @@ export function PublicFooter({ settings }: PublicFooterProps) {
                   Solicitar Revisión
                 </Link>
               </li>
-              {settings.portfolioSectionEnabled && settings.portfolioUrl ? (
+              {settings.portfolioSectionEnabled ? (
                 <li>
-                  <Link
-                    href="/#portafolio"
-                    className="inline-flex min-h-9 items-center text-slate-300 transition-colors hover:text-white"
+                  <a
+                    href={portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-9 items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
                   >
-                    Portafolio de Desarrollo
-                  </Link>
+                    <span>Portafolio de Desarrollo</span>
+                    <ArrowSquareOutIcon
+                      size={14}
+                      aria-hidden="true"
+                      className="opacity-70"
+                    />
+                  </a>
                 </li>
               ) : null}
             </ul>

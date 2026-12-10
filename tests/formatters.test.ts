@@ -8,6 +8,9 @@ import {
   formatDateCl,
 } from "../src/lib/formatters/clp.ts";
 import {
+  DEFAULT_WHATSAPP_MESSAGE,
+  DEFAULT_WHATSAPP_NUMBER,
+  buildWhatsAppUrl,
   buildWhatsappUrl,
   buildServiceWhatsappMessage,
   buildOrderWhatsappSummary,
@@ -122,6 +125,21 @@ test("buildWhatsappUrl y buildServiceWhatsappMessage construyen enlaces y mensaj
   assert.equal(
     url,
     "https://wa.me/56987654321?text=Hola%2C%20quiero%20consultar%20por%20Mantenci%C3%B3n%20Completa%20de%20Notebook"
+  );
+
+  // Fallback por defecto de número y mensaje cuando llegan vacíos
+  assert.equal(DEFAULT_WHATSAPP_NUMBER, "56928334850");
+  assert.equal(
+    DEFAULT_WHATSAPP_MESSAGE,
+    "Hola, vengo desde supporttechnical.cl y necesito cotizar una mantención o revisión para mi equipo."
+  );
+  assert.equal(
+    buildWhatsAppUrl("", "   "),
+    `https://wa.me/${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_WHATSAPP_MESSAGE)}`
+  );
+  assert.equal(
+    buildServiceWhatsappMessage("", null),
+    DEFAULT_WHATSAPP_MESSAGE
   );
 });
 

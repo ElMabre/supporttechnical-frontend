@@ -39,21 +39,33 @@ export interface SocialCaptionInput {
   workSummary: string;
 }
 
-export function buildWhatsappUrl(phone: string, message: string): string {
-  const digits = phone.replace(/[^\d]/g, "");
-  const encoded = encodeURIComponent(message.trim());
-  return `https://wa.me/${digits}?text=${encoded}`;
+export const DEFAULT_WHATSAPP_NUMBER = "56928334850";
+
+export const DEFAULT_WHATSAPP_MESSAGE =
+  "Hola, vengo desde supporttechnical.cl y necesito cotizar una mantención o revisión para mi equipo.";
+
+export function buildWhatsAppUrl(
+  phone?: string | null,
+  message?: string | null
+): string {
+  const cleanPhone =
+    (phone ?? "").replace(/[^\d]/g, "") || DEFAULT_WHATSAPP_NUMBER;
+  const finalMessage = (message ?? "").trim() || DEFAULT_WHATSAPP_MESSAGE;
+  const encoded = encodeURIComponent(finalMessage);
+  return `https://wa.me/${cleanPhone}?text=${encoded}`;
 }
 
+export const buildWhatsappUrl = buildWhatsAppUrl;
+
 export function buildServiceWhatsappMessage(
-  baseMessage: string,
+  baseMessage?: string | null,
   serviceName?: string | null
 ): string {
   const cleanName = serviceName?.trim();
   if (cleanName) {
     return `Hola, quiero consultar por ${cleanName}`;
   }
-  return baseMessage.trim() || "Hola, quiero consultar por un servicio técnico.";
+  return (baseMessage ?? "").trim() || DEFAULT_WHATSAPP_MESSAGE;
 }
 
 /**

@@ -266,7 +266,7 @@ export function validateSiteInfoForm(
   const cleanWa = input.whatsappNumber.replace(/[^\d]/g, "");
   if (cleanWa.length < 8 || cleanWa.length > 15) {
     errors.whatsappNumber =
-      "Ingresa un número de WhatsApp válido en formato internacional (ej. 56984123900).";
+      "Ingresa un número de WhatsApp válido en formato internacional (ej. 56928334850).";
   }
 
   if (!input.whatsappDefaultMessage.trim()) {

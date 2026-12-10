@@ -249,6 +249,64 @@
   overflow-wrap: anywhere;
 }
 
+@keyframes wip-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes wip-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wip-signal-flow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wip-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.wip-progress-beam {
+  animation: wip-progress-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wip-caret {
+  animation: wip-caret-blink 1.1s steps(1, end) infinite;
+}
+
+.wip-signal-line {
+  stroke-dasharray: 4 5;
+  animation: wip-signal-flow 1.8s linear infinite;
+}
+
+.wip-status-dot {
+  animation: wip-status-pulse 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -257,5 +315,23 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .wip-progress-beam {
+    animation: none !important;
+    width: 68% !important;
+    transform: none !important;
+  }
+
+  .wip-caret,
+  .wip-status-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .wip-signal-line {
+    animation: none !important;
+    stroke-dasharray: none !important;
   }
 }

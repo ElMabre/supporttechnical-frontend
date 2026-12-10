@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, ListIcon } from "@phosphor-icons/react";
 import { BrandLogo, formatBrandDomain } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import type { PublicSiteSettingsDto } from "@/lib/api/types";
+import { DEFAULT_PORTFOLIO_URL } from "@/lib/public/seo";
 import { cn } from "@/lib/utils";
 
 interface PublicHeaderProps {
@@ -26,6 +27,7 @@ interface NavItem {
   label: string;
   href: string;
   matchPrefix?: string;
+  external?: boolean;
 }
 
 export function PublicHeader({ settings }: PublicHeaderProps) {
@@ -42,8 +44,12 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
       },
       { label: "Cómo trabajamos", href: "/#como-trabajamos" },
     ];
-    if (settings.portfolioSectionEnabled && settings.portfolioUrl) {
-      items.push({ label: "Portafolio", href: "/#portafolio" });
+    if (settings.portfolioSectionEnabled) {
+      items.push({
+        label: "Portafolio",
+        href: settings.portfolioUrl?.trim() || DEFAULT_PORTFOLIO_URL,
+        external: true,
+      });
     }
     return items;
   }, [settings.portfolioSectionEnabled, settings.portfolioUrl]);
@@ -84,17 +90,38 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
         >
           {navItems.map((item) => {
             const active = isNavItemActive(item);
+            const itemClassName = cn(
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-150 ease-[var(--ease-out)]",
+              active
+                ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            );
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={itemClassName}
+                >
+                  <span>{item.label}</span>
+                  <ArrowSquareOutIcon
+                    size={14}
+                    aria-hidden="true"
+                    className="opacity-70"
+                  />
+                </a>
+              );
+            }
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-150 ease-[var(--ease-out)]",
-                  active
-                    ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/15"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
+                className={itemClassName}
               >
                 {item.label}
               </Link>
@@ -161,18 +188,40 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
               </Link>
               {navItems.map((item) => {
                 const active = isNavItemActive(item);
+                const mobileItemClassName = cn(
+                  "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3.5 text-base font-medium transition-[color,background-color] duration-150",
+                  active
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "text-foreground hover:bg-muted"
+                );
+
+                if (item.external) {
+                  return (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={mobileItemClassName}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowSquareOutIcon
+                        size={16}
+                        aria-hidden="true"
+                        className="text-muted-foreground"
+                      />
+                    </a>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-lg px-3.5 text-base font-medium transition-[color,background-color] duration-150",
-                      active
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "text-foreground hover:bg-muted"
-                    )}
+                    className={mobileItemClassName}
                   >
                     {item.label}
                   </Link>

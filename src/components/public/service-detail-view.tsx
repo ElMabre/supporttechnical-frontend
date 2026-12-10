@@ -24,7 +24,7 @@ import { resolveServiceHighlights } from "@/lib/admin/hito5-cms-helpers";
 import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/domain/labels";
 import {
   buildServiceWhatsappMessage,
-  buildWhatsappUrl,
+  buildWhatsAppUrl,
 } from "@/lib/formatters/whatsapp";
 import { resolveDetailSyncState } from "@/lib/public/detail-sync";
 
@@ -125,7 +125,7 @@ export function ServiceDetailView({
   const service = resolved.item;
   const serviceHighlights = resolveServiceHighlights(service);
 
-  const serviceWhatsappUrl = buildWhatsappUrl(
+  const serviceWhatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     buildServiceWhatsappMessage(settings.whatsappDefaultMessage, service.name)
   );
