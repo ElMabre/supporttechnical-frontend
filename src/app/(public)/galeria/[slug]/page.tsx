@@ -10,19 +10,35 @@ import {
   fetchPublicSiteSettingsServer,
 } from "@/lib/api/public-server";
 
+const EMPTY_GALLERY_PLACEHOLDER_SLUG = "__placeholder__";
+
 interface GalleryDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const cases = await fetchPublicGalleryServer();
-  return cases.map((item) => ({ slug: item.slug }));
+  try {
+    const cases = await fetchPublicGalleryServer();
+    if (cases.length === 0) {
+      return [{ slug: EMPTY_GALLERY_PLACEHOLDER_SLUG }];
+    }
+    return cases.map((item) => ({ slug: item.slug }));
+  } catch {
+    return [{ slug: EMPTY_GALLERY_PLACEHOLDER_SLUG }];
+  }
 }
 
 export async function generateMetadata({
   params,
 }: GalleryDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
+
+  if (slug === EMPTY_GALLERY_PLACEHOLDER_SLUG) {
+    return {
+      title: "Caso no encontrado",
+    };
+  }
+
   const galleryCase = await fetchPublicGalleryBySlugServer(slug);
   if (!galleryCase) {
     return {
@@ -65,6 +81,10 @@ async function GalleryDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+
+  if (slug === EMPTY_GALLERY_PLACEHOLDER_SLUG) {
+    notFound();
+  }
 
   const [galleryCase, settings] = await Promise.all([
     fetchPublicGalleryBySlugServer(slug),
