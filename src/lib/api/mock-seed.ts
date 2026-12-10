@@ -50,9 +50,9 @@ export function createInitialMockDatabase(): MockDatabaseState {
         },
       ],
       heroTitle:
-        "Mantención y reparación técnica de PCs, notebooks y consolas con evidencia real",
+        "Mantención y reparación técnica de PCs, notebooks y consolas",
       heroSubtitle:
-        "Diagnóstico transparente, limpieza interna con registro fotográfico Antes y Después y garantía escrita en cada servicio. Atención presencial en taller o retiro a domicilio.",
+        "Diagnóstico transparente, limpieza interna y garantía en cada servicio. Atención presencial en taller o retiro a domicilio.",
       heroCtaText: "Solicitar Revisión",
       aboutTitle: "Taller técnico enfocado en precisión y transparencia",
       aboutBody:
