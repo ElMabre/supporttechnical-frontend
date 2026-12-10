@@ -80,7 +80,7 @@ export default async function PortafolioWipPage() {
           >
             <BrandLogo
               businessName={settings.businessName}
-              logoUrl={settings.logoUrl}
+              logoUrl="/brand/logo-st-dark.png"
               surface="dark"
               size="sm"
             />

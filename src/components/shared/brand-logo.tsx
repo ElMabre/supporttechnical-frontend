@@ -30,11 +30,10 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const { base, tld } = splitWordmark(businessName);
   const isDark = surface === "dark";
-  const resolvedSrc = logoUrl
-    ? logoUrl
-    : isDark
+  const resolvedSrc =
+    isDark && (!logoUrl || logoUrl === "/brand/logo-st.png")
       ? "/brand/logo-st-dark.png"
-      : "/brand/logo-st.png";
+      : logoUrl || "/brand/logo-st.png";
 
   const imageSizeClass = size === "sm" ? "size-8" : "size-9";
   const imagePixelSize = size === "sm" ? 32 : 36;
